@@ -1,0 +1,179 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>给 Codex 加分工规则，交付会更好吗？ · Drift 实验记录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153931;font:17px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1000px;margin:auto;padding:30px 24px 70px}
+a{color:#08675d;text-underline-offset:4px}
+header,nav,.legend,.thread,.split{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-top:5px solid #125448;padding:15px 0;font:650 14px system-ui;letter-spacing:.06em}
+h1,h2,p{margin:12px 0}h1{font-size:clamp(30px,4vw,47px);line-height:1.26;text-wrap:balance;letter-spacing:-.045em;margin:23px 0 18px}
+h2{font-size:clamp(23px,3vw,31px);line-height:1.35;letter-spacing:-.03em}
+section{margin-top:40px;border-top:1px solid #bbc9bf;padding-top:21px}
+label,summary,button,select{cursor:pointer}small,.hint,footer{font-size:15px;color:#47655f}
+b,.a{color:#006d60}strong,.b{color:#a94019}
+.kicker{font-size:14px;color:#54746a;letter-spacing:.1em;font-weight:650}
+#hero{background:#103e36;color:white;border-radius:18px;display:grid;grid-template-columns:repeat(3,1fr);padding:25px 8px;margin:24px 0 12px}
+#hero div{padding:0 22px}#hero div+div{border-left:1px solid #507268}
+#hero em{display:block;font:650 clamp(35px,5vw,54px)/1.3 system-ui;color:#def6a9;font-style:normal;letter-spacing:-.04em}
+#hero small{display:block;color:#deebe4}
+.panel{background:#fffefa;padding:22px;border:1px solid #e1e4d9;border-radius:14px;margin:18px 0}
+button,select{font:inherit;color:inherit;padding:7px 12px;border:1px solid #adbfb7;background:transparent;border-radius:7px;margin:3px 3px 3px 0;font-size:15px;max-width:100%}
+button[aria-pressed=true]{background:#153f37;color:white}
+.grid{display:grid;grid-template-columns:1.16fr repeat(3,minmax(0,1fr));gap:15px 20px;align-items:center}
+.grid button{text-align:left;margin:0;border:none;border-radius:0;padding:0;font-size:16px}
+.grid button:hover,.grid button[aria-current=true]{text-decoration:underline;text-underline-offset:4px}
+.grid i,.track,.stack{height:12px;background:#eceee8;display:flex;border-radius:4px;overflow:hidden}
+i span,.track span{background:#af4e25}.grid button[aria-current=true] i span{background:#71341d}
+#compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:12px}
+#compare div{border-top:3px solid;font-size:15px}#compare span{display:block;font-size:clamp(24px,3vw,32px);font-weight:650}
+.stack{height:34px;margin:6px 0 18px}.stack span,.key{background:#057768}.stack span+span,.key.child{background:#bc582c}
+.key{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+details{border-top:1px solid #d1dbd4;padding:12px 0}summary{font-weight:600;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{padding:8px;text-align:right;border-bottom:1px solid #d9dcd7}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f6f5ef}
+.scroll{overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 system-ui}
+.thread{font-size:14px;margin-top:12px;gap:4px;overflow-wrap:anywhere}.track{margin-bottom:10px}
+#timeline{margin:18px 0 26px}#inspect{scroll-margin-top:20px}
+footer{margin-top:32px}nav{justify-content:start;font-size:15px}
+@media(max-width:640px){main{padding:16px 15px 45px}body{font-size:16px}header{font-size:12px}
+#hero{grid-template-columns:1fr;padding:6px 16px}#hero div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 0}
+#hero div+div{border-left:none;border-top:1px solid #507268}#hero em{grid-column:2;grid-row:1/3;font-size:33px}
+#hero small,.hint,small{font-size:14px}.panel{padding:14px}.grid{gap:14px 9px;font-size:14px}.grid button{font-size:14px}section{margin-top:28px}
+button{font-size:14px;padding:6px 9px}#compare{gap:10px}.split{gap:4px}.stack{height:24px}}
+</style>
+<main>
+<header>DRIFT　/　GPT-6.3 ASTRA · MEDIUM<a href="https://github.com/yelenLiu/agent-delegation-benchmark">GitHub ↗</a></header>
+<h1>给 Codex 加分工规则，交付会更好吗？</h1>
+<p>同样可以调用子代理，<b>A 自主规划</b>，<strong>B 额外收到分工、派单和独立审查规则</strong>。3 个任务各比 3 轮。A 没派单，B 共派出 32 个子代理。9 对里，B 都更慢、更费 Token。</p>
+<div id="hero"></div>
+<p class="hint">同一任务、同一轮算一对。前两项取 9 对的中位数。验收看首次交付的代码和测试，无法证明两组质量相同。</p>
+<nav><a href="#pairs">比较 9 对结果</a><a href="#cost">开销花在哪</a><a href="#quality">最贵的一次</a><a href="#inspect">检查原始用量</a></nav>
+<section id="pairs"><div class="kicker">01　/　重复实验</div><h2>差距有多稳定？</h2>
+<p>同样的跨仓标签需求，第一轮规则组的 Token 用量是自主组的 <strong id="max"></strong>，后两轮差距缩小。把同一个任务多跑几次，能看到单次结果有多容易波动。</p>
+<div class="panel"><div id="tabs"></div><p id="intro" class="hint" aria-live="polite"></p>
+<div class="grid" id="bars"></div><p class="hint">点任一数值查看这一对。每个指标单独缩放，条形从零开始。</p>
+<b id="which"></b><div id="compare" aria-live="polite"></div><p id="gap"></p>
+<button id="jump">看这次规则组的派单过程 ↓</button></div>
+<p id="metricNote"></p></section>
+<section id="cost"><div class="kicker">02　/　用量拆分</div><h2>多用的 Token，约四成来自主会话</h2>
+<div class="panel"><div class="legend"><span><i class="key"></i>主会话</span><span><i class="key child"></i>所有子代理</span></div><div id="stacks"></div><div id="parts"></div></div>
+<p id="excess"></p>
+<p>主会话累计用量会反复计入上下文。想看工作时占了多少空间，可以看单次输入最多的一刻。规则组的主输入峰值在 9 对中都更高，典型一对高约 <strong id="lift"></strong>。这批任务没有触发上下文压缩。</p>
+<details><summary>为什么有时看到 3.66 倍，有时是 4.71 倍？</summary><p id="weight"></p><p>用量包含缓存命中的输入，推理已计入输出。这里不估算账单。</p><div id="cache"></div></details></section>
+<section id="quality"><div class="kicker">03　/　交付质量</div><h2>最贵的一次，恰好修到了验收外的问题</h2>
+<p>在编辑器里从文章一切到文章二，再点击保存。原版仍然提交给文章一。我们事后模拟这个操作，截取了 6 份跨仓实现的更新目标。</p>
+<div class="panel"><div id="probe" class="grid"></div></div>
+<p>只有第一轮规则组提交给文章二。那次一共派出 11 个子代理，写完前后端，又做了审查、修复和复审。另两轮各派了 4 个。</p>
+<p class="hint">这项检查受交付差异启发，用模拟编辑器截取请求，没有向真实服务写入。它不计分，也无法证明是某条规则或某次审查起了作用。</p>
+<p><b>过程约束另算。</b> 两组都要求只在副本内工作。规则组有一次在副本外写校验清单，另一次临时移出了源码备份。把命令中发现的越界也计入，自主组 9/9，规则组 7/9。没有持续监控整个文件系统。</p></section>
+<section><div class="kicker">04　/　适用范围</div><h2>这次结果能帮我做什么决定？</h2>
+<p>面对这类几分钟、规格明确的开发需求，我会先让模型自主规划。整套分工规则增加了开销，既定验收没有测出更多成功交付。对漏掉一次就代价很高的操作，单独加一道审查是否值得，还需要另测。</p>
+<p class="hint">只有 3 种任务。A 获得授权但没有实际委派，客户端行为可能影响选择。B 同时加了多项规则，无法分离各自贡献。没有比较长周期任务或不同模型。</p>
+<details><summary>实验怎么做，哪些因素没有控制？</summary>
+<p>2026-12-21，Codex CLI 0.179.0-alpha.5.1，GPT-6.3 Astra，主线程和子线程统一 medium。每次使用新副本和新会话，串行完成。第二轮交换先后。固定任务和依赖，未固定模型采样，也无法隔离服务端缓存。</p>
+<p>依据 <a href="https://x.com/leaf_sanren/status/2133943460256502172">Leaf 原帖配图</a>整理提示，用空历史子线程承接新工单，角色由提示指定，未安装作者配置。外部验收不反馈给开发线程。人工抽查时隐藏分组，但操作者看过用量。</p>
+<p>文件迁移和解析器来自开源历史改动，可能有训练数据重合。跨仓题在 React 和 Django 示例上自拟。每题检查数量不同，不把用例相加当成质量分。</p><div id="prompts"></div></details></section>
+<section id="inspect"><div class="kicker">05　/　核对数据</div><h2>逐次交付与派单时间线</h2>
+<details><summary>查看 18 次交付与验收明细</summary><div id="all"></div></details>
+<label for="pick">选择运行　</label><select id="pick"></select><p id="runInfo"></p>
+<p class="hint">时间从主线程日志起点算起，横轴按本次 CLI 耗时缩放。条形表示线程存在时间，含等待。重叠不能当作串行时间累加。</p>
+<div id="timeline"></div><div id="raw"></div></section>
+<footer>数据覆盖 50 个线程、423 次请求。<a href="https://github.com/yelenLiu/agent-delegation-benchmark/tree/main/research/delegation/medium">方法、脚本与脱敏数据 ↗</a></footer>
+</main><script>
+const runs=/*RUNS*/,notes=/*NOTES*/
+const el=id=>document.getElementById(id),fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:1})
+const names={db:'文件迁移',tags:'跨仓标签',env:'解析器',common:'共同权限和约束',leaf:'B 组附加规则'}
+const label=d=>names[d.task]+' · 第 '+Math.ceil(d.order/6)+' 轮 · '+(d.arm==='A'?'A 自主':'B 规则')
+const peak=d=>Math.max(...d.threads[0].requests.map(q=>q[1]))
+const unc=d=>d.total.input_tokens-d.total.cached_input_tokens
+const metrics=[['全部 Token',d=>d.tokens],['耗时（秒）',d=>d.seconds],['主输入峰值',peak],['未命中输入',unc],['输出',d=>d.total.output_tokens],['主线程总量',d=>d.threads[0].usage.total_tokens],['子代理数',d=>d.threads.length-1]]
+const sum=a=>a.reduce((x,y)=>x+y,0),median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)]
+function table(head,rows){
+ const div=document.createElement('div');div.className='scroll'
+ const t=document.createElement('table');div.append(t)
+ ;[head,...rows].forEach((row,i)=>{const tr=t.insertRow();for(const v of row){const cell=document.createElement(i?'td':'th');cell.textContent=v;tr.append(cell)}})
+ return div
+}
+function add(id,title,content){const d=document.createElement('details'),s=document.createElement('summary');s.textContent=title;d.append(s,content);el(id).append(d)}
+const groups=['A','B'].map(a=>runs.filter(d=>d.arm===a))
+const probe=/*SWITCH*/
+const [A,B]=groups
+const pairs=A.map((a,i)=>[a,B[i]])
+const ratio=f=>median(pairs.map(([a,b])=>f(b)/f(a)))
+const diff=f=>median(pairs.map(([a,b])=>f(b)-f(a)))
+const total=(g,f)=>sum(g.map(f))
+const tok=d=>d.tokens,secs=d=>d.seconds,main=d=>d.threads[0].usage.total_tokens
+const fixed=v=>v.toFixed(2),mul=x=>fixed(x)+' 倍'
+const sA=total(A,tok),sB=total(B,tok),mB=total(B,main)
+const win=g=>g.filter(d=>d.passed).length+'/9'
+el('hero').innerHTML=[
+ ['规则组的 Token',fixed(ratio(tok))+'×','以自主组为 1 倍'],
+ ['多等的时间',Math.round(diff(secs))+' 秒','耗时约为 '+mul(ratio(secs))],
+ ['交付物验收','各 '+win(A),'自主组 '+win(A)+' · 规则组 '+win(B)]
+].map(([title,v,n])=>'<div>'+title+'<em>'+v+'</em><small>'+n+'</small></div>').join('')
+el('max').textContent=mul(B[1].tokens/A[1].tokens)
+let selected=1,metric=0
+function draw(i){
+ metric=i
+ const [name,f]=metrics[i],counts=i===6
+ const value=j=>counts?f(B[j]):f(B[j])/f(A[j])
+ const max=Math.max(...A.map((_,j)=>value(j)))
+ el('intro').textContent=counts?'A 没有派单，显示 B 每次创建的子代理数。':name+' · 规则组是自主组的多少倍？9 对中位数为 '+mul(ratio(f))+'。'
+ const grid=el('bars')
+ grid.innerHTML='<small>任务</small><small>第 1 轮</small><small>第 2 轮</small><small>第 3 轮</small>'
+ for(let k=0;k<3;k++){
+  const title=document.createElement('div');title.textContent=names[A[k].task];grid.append(title)
+  for(let j=k;j<9;j+=3){
+   const btn=document.createElement('button'),v=value(j),text=counts?v+' 个':fixed(v)+'×'
+   btn.innerHTML='<i><span style="width:'+v/max*100+'%"></span></i>'+text
+   btn.setAttribute('aria-label',title.textContent+' 第'+Math.ceil((j+1)/3)+'轮 '+text)
+   btn.setAttribute('aria-current',j===selected)
+   btn.onclick=()=>{selected=j;draw(i);grid.children[5+4*(j%3)+Math.floor(j/3)].focus({preventScroll:true})}
+   grid.append(btn)
+  }
+ }
+ const [a,b]=pairs[selected]
+ el('which').textContent=names[a.task]+' · 第 '+Math.ceil(a.order/6)+' 轮 · '+name
+ el('compare').innerHTML=[a,b].map((d,n)=>'<div class="'+(n?'b':'a')+'">'+(n?'B 规则引导':'A 自主规划')+'<span>'+fmt(f(d))+'</span></div>').join('')
+ el('gap').textContent='这一对多用 '+fmt(tok(b)-tok(a))+' Token，多等 '+fmt(secs(b)-secs(a))+' 秒。两份交付均通过本题 '+a.grade.target+' 项外部检查。'
+ el('metricNote').textContent=['全部 Token 包含主会话和所有子代理，输入含缓存，输出含推理。','计时从启动 CLI 到退出，包括等待子代理的时间。','每次只取主会话输入最多的一次请求，近似上下文压力。','只看未命中缓存的输入，不包含输出。','所有线程的输出合计，含推理。','只统计主会话所有请求，重复输入也会累计。','同一运行中累计创建的子代理数，可能先后启动。'][i]
+ Array.from(el('tabs').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+}
+metrics.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>draw(i);el('tabs').append(b)})
+draw(0)
+el('jump').onclick=()=>{el('pick').value=runs.indexOf(B[selected]);show();el('inspect').scrollIntoView()}
+for(const [g,n] of [[A,'A 自主规划'],[B,'B 规则引导']]){
+ const m=total(g,main),all=total(g,tok)
+ el('stacks').innerHTML+='<div class="split"><span>'+n+'</span><b>'+fmt(all)+' Token</b></div><div class="stack"><span style="width:'+100*m/sB+'%"></span><span style="width:'+100*(all-m)/sB+'%"></span></div>'
+}
+el('parts').textContent='B 的主会话用了 '+fmt(mB)+' Token，32 个子代理合计用了 '+fmt(sB-mB)+'。'
+el('excess').textContent='两组相差 '+fmt(sB-sA)+' Token。其中 '+Math.round((mB-sA)/(sB-sA)*100)+'% 是主会话本身多用的。主会话的请求数从 '+total(A,d=>d.threads[0].requests.length)+' 次增加到 '+total(B,d=>d.threads[0].requests.length)+' 次。日志不能精确分出写工单、核实和返工各花了多少。'
+el('lift').textContent=Math.round((ratio(peak)-1)*100)+'%'
+el('weight').textContent='把每一对的倍数从小到大排，第五个是 '+mul(ratio(tok))+'。把九次 Token 先加起来再相除，结果是 '+mul(sB/sA)+'。前者让每对权重相同，后者更受大任务影响。即使拿掉最贵的一整对，其余总量之比仍为 '+mul((sB-tok(B[1]))/(sA-tok(A[1])))+'。这是事后检查，正式统计保留所有运行。'
+el('cache').append(table(['组别','未缓存输入','缓存输入','输出','主输入峰值中位数'],groups.map(g=>[g[0].arm,...[total(g,unc),total(g,d=>d.total.cached_input_tokens),total(g,d=>d.total.output_tokens),median(g.map(peak))].map(fmt)])))
+el('probe').innerHTML='<small>保存目标</small><small>第 1 轮</small><small>第 2 轮</small><small>第 3 轮</small>'
+for(const a of ['A','B']){
+ el('probe').innerHTML+='<div>'+a+(a==='A'?' 自主':' 规则')+'</div>'+[1,2,3].map(i=>probe[i+a].sent[1]==='two'?'<b>✓ 文章二</b>':'<span>文章一</span>').join('')
+}
+el('all').append(table(['轮次 · 组','顺序','交付物','过程约束','行为','子代理','秒','全部 Token','主峰值','未命中','输出'],runs.map(d=>[label(d),d.order,d.passed?'通过':'未通过',d.scope_note?'有偏差':'未见偏差',d.grade.passes+'/'+d.grade.target,d.threads.length-1,...[d.seconds,d.tokens,peak(d),unc(d),d.total.output_tokens].map(fmt)])))
+runs.forEach((d,i)=>el('pick').add(new Option(label(d),i)))
+el('pick').value=runs.indexOf(runs.reduce((a,b)=>a.tokens>b.tokens?a:b))
+function show(){
+ const d=runs[+el('pick').value];el('raw').replaceChildren()
+ el('runInfo').textContent=fmt(d.tokens)+' Token · '+fmt(d.seconds)+' 秒 · '+(d.threads.length-1)+' 个子代理。'+(d.scope_note||'')
+ const tl=el('timeline');tl.replaceChildren()
+ const duration=Math.max(d.seconds,...d.threads.map(t=>t.end))
+ for(const t of d.threads){
+  const desc=document.createElement('div'),track=document.createElement('div'),bar=document.createElement("span")
+  desc.className='thread';track.className="track"
+  for(const v of [t.role,fmt(t.start)+'–'+fmt(t.end)+' 秒 · '+fmt(t.usage.total_tokens)+' Token']){const x=document.createElement('span');x.textContent=v;desc.append(x)}
+  bar.style.marginLeft=t.start/duration*100+'%';bar.style.width=(t.end-t.start)/duration*100+'%';if(t.role==='main')bar.style.background='#006f66';track.append(bar);tl.append(desc,track)
+ }
+ const pre=document.createElement('pre');pre.textContent=JSON.stringify({...d.grade,scope:d.scope_note},null,2);add('raw','自动验收与文件哈希',pre)
+ const jobs=d.threads[0].spawn
+ if(jobs.length)add('raw','派单时间与任务名',table(['相对秒','任务','历史模式'],jobs))
+ d.threads.forEach(t=>add('raw',t.role+' · '+fmt(t.usage.total_tokens)+' Token · '+t.requests.length+' 次请求',table(['相对秒','输入','其中缓存','输出','其中推理','总计'],t.requests.map(q=>[q[0],...[q[1],q[2],q[4],q[5],q[6]].map(fmt)]))))
+}
+el('pick').onchange=show;show()
+for(const [k,v] of Object.entries(notes)){const pre=document.createElement('pre');pre.textContent=v;add('prompts',names[k],pre)}
+</script></html>

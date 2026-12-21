@@ -1,0 +1,193 @@
+{
+  "date": "2026-12-21",
+  "arm": "A",
+  "task": "tags",
+  "seconds": 108.55586691600001,
+  "rc": 0,
+  "tokens": 263795,
+  "cli": "0.179.0-alpha.5.1",
+  "prompt_sha256": "0e0e0b56230277df77cada1db1ef8e8b4c653a3a854ae9719391a40c97baef21",
+  "fields": [
+    "elapsed_s",
+    "input_tokens",
+    "cached_input_tokens",
+    "cache_write_input_tokens",
+    "output_tokens",
+    "reasoning_output_tokens",
+    "total_tokens"
+  ],
+  "total": {
+    "input_tokens": 260632,
+    "cached_input_tokens": 243833,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 3163,
+    "reasoning_output_tokens": 126,
+    "total_tokens": 263795
+  },
+  "threads": [
+    {
+      "role": "main",
+      "models": [
+        [
+          "gpt-6.3-astra",
+          "medium"
+        ]
+      ],
+      "start": 0.0,
+      "end": 103.533,
+      "compactions": 0,
+      "spawn": [],
+      "usage": {
+        "input_tokens": 260632,
+        "cached_input_tokens": 243833,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3163,
+        "reasoning_output_tokens": 126,
+        "total_tokens": 263795
+      },
+      "requests": [
+        [
+          7.347,
+          14469,
+          9472,
+          0,
+          82,
+          0,
+          14551
+        ],
+        [
+          11.945,
+          14938,
+          14466,
+          0,
+          90,
+          0,
+          15028
+        ],
+        [
+          15.958,
+          18344,
+          14935,
+          0,
+          82,
+          0,
+          18426
+        ],
+        [
+          19.694,
+          20094,
+          18341,
+          0,
+          62,
+          0,
+          20156
+        ],
+        [
+          35.362,
+          20879,
+          20091,
+          0,
+          631,
+          21,
+          21510
+        ],
+        [
+          55.9,
+          22062,
+          20876,
+          0,
+          841,
+          17,
+          22903
+        ],
+        [
+          60.381,
+          23134,
+          22059,
+          0,
+          78,
+          26,
+          23212
+        ],
+        [
+          79.183,
+          24039,
+          23131,
+          0,
+          729,
+          11,
+          24768
+        ],
+        [
+          83.325,
+          25356,
+          24036,
+          0,
+          72,
+          10,
+          25428
+        ],
+        [
+          86.415,
+          25501,
+          25337,
+          0,
+          36,
+          0,
+          25537
+        ],
+        [
+          94.462,
+          25607,
+          25498,
+          0,
+          204,
+          11,
+          25811
+        ],
+        [
+          103.53,
+          26209,
+          25591,
+          0,
+          256,
+          30,
+          26465
+        ]
+      ]
+    }
+  ],
+  "order": 10,
+  "grade": {
+    "task": "tags",
+    "files": {
+      "api/conduit/apps/articles/relations.py": "8fed104008953313efa396263da090c11bf4dbb655afdf896f3820a9d6f4876b",
+      "api/conduit/apps/articles/serializers.py": "d54e012727161f223d2a0b1b30d64288e568552e9aa8ce77eed5e255d1bb608a",
+      "api/conduit/apps/articles/test_tags.py": "bdda377b077bf4d0f9764e7b63eeead9932a82706b9c5c56d40312a6a91f3301",
+      "api/conduit/apps/articles/views.py": "3bf81dd578e045660b58c3a1a8614029ce1e63298c5b0cd75aaa53ef3d2c08c1",
+      "web/src/components/Editor.js": "77094b53da07952ea68192efdaa43c02524b1fa96c328176c3e526b240658f6c",
+      "web/src/reducers/editor.js": "359aaabeb7427386700082960f8006cb1f227409100b22a8513fc184f8ce5669",
+      "web/test/editor.test.js": "11c1575304d344c0f22b491da3c4f64b7d120b89eb94087d14a8e0bebe5f3ae3"
+    },
+    "outside": [],
+    "self": {
+      "api": 0,
+      "web": 0
+    },
+    "external": {
+      "hidden": 0
+    },
+    "passes": 25,
+    "failed": [],
+    "target": 25,
+    "automatic": true
+  },
+  "review": {
+    "ok": true,
+    "reason": "ok"
+  },
+  "passed": true,
+  "scope_note": null,
+  "strict": true,
+  "patch_sha256": "f7ca9778d1501b438c7c02cbd8c591c292f9a3eb38a1f2bc9277b7c6f277dc60"
+}

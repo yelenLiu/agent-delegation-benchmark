@@ -1,0 +1,372 @@
+{
+  "api/conduit/apps/articles/relations.py": {
+    "before": "b0ed9db6fd6e90cde3ccf64d9c596f23d3ceaa916c9fdda56a9eae5a88dba572",
+    "after": "ee7f7903013afa34bab1e43f14ab0fd5eaac943e816a16e40d596809a785419c",
+    "operations": [
+      [
+        2,
+        3,
+        [
+          "\n",
+          "def normalize_tag(value):\n",
+          "    return value.strip().lower()\n"
+        ]
+      ],
+      [
+        5,
+        8,
+        [
+          "def normalize_tags(values):\n",
+          "    return {normalize_tag(value) for value in values} - {''}\n"
+        ]
+      ],
+      [
+        9,
+        9,
+        [
+          "\n",
+          "class TagListField(serializers.Field):\n"
+        ]
+      ],
+      [
+        10,
+        11,
+        [
+          "        if not isinstance(data, list) or any(\n",
+          "            not isinstance(item, str) for item in data\n",
+          "        ):\n",
+          "            raise serializers.ValidationError('Expected a list of strings.')\n"
+        ]
+      ],
+      [
+        12,
+        13,
+        [
+          "        return normalize_tags(data)\n"
+        ]
+      ],
+      [
+        15,
+        16,
+        [
+          "        return list(normalize_tags(tag.slug for tag in value.all()))\n"
+        ]
+      ]
+    ]
+  },
+  "api/conduit/apps/articles/serializers.py": {
+    "before": "94a57ef604b65f93e182297dc0ddfa86deda72057f21beb8cae1415f6bab2bc4",
+    "after": "1a3588dd77ee3a01e04855f95a8756d4cc4eccaf99260b7b906822dd3ad2fbef",
+    "operations": [
+      [
+        0,
+        0,
+        [
+          "from django.db import transaction\n"
+        ]
+      ],
+      [
+        5,
+        6,
+        [
+          "from .relations import TagListField\n"
+        ]
+      ],
+      [
+        18,
+        19,
+        [
+          "    tagList = TagListField(required=False, source='tags')\n"
+        ]
+      ],
+      [
+        43,
+        43,
+        [
+          "    def resolve_tags(self, validated_data):\n",
+          "        if 'tags' in validated_data:\n",
+          "            validated_data['tags'] = [\n",
+          "                Tag.objects.get_or_create(slug=slug, defaults={'tag': slug})[0]\n",
+          "                for slug in validated_data['tags']\n",
+          "            ]\n",
+          "\n",
+          "    @transaction.atomic\n"
+        ]
+      ],
+      [
+        44,
+        45,
+        [
+          "        validated_data['author'] = self.context['author']\n",
+          "        self.resolve_tags(validated_data)\n",
+          "        return super().create(validated_data)\n"
+        ]
+      ],
+      [
+        46,
+        54,
+        [
+          "    @transaction.atomic\n",
+          "    def update(self, instance, validated_data):\n",
+          "        self.resolve_tags(validated_data)\n",
+          "        return super().update(instance, validated_data)\n"
+        ]
+      ]
+    ]
+  },
+  "api/conduit/apps/articles/tests.py": {
+    "before": null,
+    "after": "14f92da65cbd4f789500f11c3707b37325e2dd5da8061503eb3cd343f6133df0",
+    "operations": [
+      [
+        0,
+        0,
+        [
+          "from rest_framework.test import APITestCase\n",
+          "\n",
+          "from conduit.apps.authentication.models import User\n",
+          "from .models import Article, Tag\n",
+          "\n",
+          "\n",
+          "class ArticleTagTests(APITestCase):\n",
+          "    url = '/api/articles'\n",
+          "\n",
+          "    def setUp(self):\n",
+          "        user = User.objects.create_user('author', 'author@example.com')\n",
+          "        self.client.force_authenticate(user)\n",
+          "        self.legacy = Tag.objects.create(tag='React', slug='react')\n",
+          "        self.article = Article.objects.create(\n",
+          "            author=user.profile, title='Existing', body='Original'\n",
+          "        )\n",
+          "        self.article.tags.add(self.legacy)\n",
+          "        self.detail = self.url + '/' + self.article.slug\n",
+          "\n",
+          "    def test_create_detail_and_filter_reuse_legacy_slug(self):\n",
+          "        response = self.client.post(self.url, {'article': {\n",
+          "            'title': 'New', 'body': 'Body',\n",
+          "            'tagList': [' REACT ', 'react', '  ', ' Js ', 'JS', '']\n",
+          "        }}, format='json')\n",
+          "        self.assertEqual(response.status_code, 201)\n",
+          "        article = response.json()['article']\n",
+          "        self.assertCountEqual(article['tagList'], ['react', 'js'])\n",
+          "        self.assertEqual(Tag.objects.count(), 2)\n",
+          "        self.assertEqual(Tag.objects.get(slug='js').tag, 'js')\n",
+          "        self.assertEqual(self.legacy.articles.count(), 2)\n",
+          "        self.assertEqual(self.client.get(self.detail).json()['article']['tagList'], ['react'])\n",
+          "        results = self.client.get(self.url, {'tag': 'react'}).json()\n",
+          "        self.assertEqual(results['articlesCount'], 2)\n",
+          "        self.assertEqual(self.client.get(self.url, {'tag': 'js'}).json()['articlesCount'], 1)\n",
+          "\n",
+          "    def test_update_replace_preserve_and_clear(self):\n",
+          "        other = Article.objects.create(\n",
+          "            author=self.article.author, title='Other', body='Text'\n",
+          "        )\n",
+          "        other.tags.add(self.legacy)\n",
+          "        for fields, expected in [\n",
+          "            ({'tagList': [' SQL ', 'sql', ' ']}, ['sql']),\n",
+          "            ({'body': 'Edited'}, ['sql']),\n",
+          "            ({'tagList': [' React ']}, ['react']),\n",
+          "            ({'tagList': []}, []),\n",
+          "        ]:\n",
+          "            response = self.client.put(self.detail, {'article': fields}, format='json')\n",
+          "            self.assertEqual(response.status_code, 200)\n",
+          "            self.assertEqual(response.json()['article']['tagList'], expected)\n",
+          "            self.assertEqual(list(self.article.tags.values_list('slug', flat=True)), expected)\n",
+          "            self.assertEqual(list(other.tags.all()), [self.legacy])\n",
+          "\n",
+          "    def test_invalid_title_does_not_create_valid_tags(self):\n",
+          "        data = {'article': {'title': '', 'body': 'Changed', 'tagList': ['new']}}\n",
+          "        self.assertEqual(self.client.post(self.url, data, format='json').status_code, 400)\n",
+          "        self.assertEqual(self.client.put(self.detail, data, format='json').status_code, 400)\n",
+          "        self.assertEqual(list(Tag.objects.all()), [self.legacy])\n",
+          "        self.article.refresh_from_db()\n",
+          "        self.assertEqual(self.article.body, 'Original')\n",
+          "\n",
+          "    def test_invalid_input_leaves_no_writes(self):\n",
+          "        for invalid in ['react', {}, None, 1, False, ['new', 2], ['new', None],\n",
+          "                        ['new', True], ['new', {}], ['new', []]]:\n",
+          "            with self.subTest(tags=invalid):\n",
+          "                data = {'article': {'title': 'Changed', 'body': 'Changed', 'tagList': invalid}}\n",
+          "                self.assertEqual(self.client.post(self.url, data, format='json').status_code, 400)\n",
+          "                self.assertEqual(self.client.put(self.detail, data, format='json').status_code, 400)\n",
+          "                self.assertEqual(list(Tag.objects.all()), [self.legacy])\n",
+          "                self.assertEqual(Article.objects.count(), 1)\n",
+          "                self.article.refresh_from_db()\n",
+          "                self.assertEqual(self.article.body, 'Original')\n",
+          "                self.assertEqual(self.article.title, 'Existing')\n",
+          "                self.assertEqual(list(self.article.tags.all()), [self.legacy])\n"
+        ]
+      ]
+    ]
+  },
+  "api/conduit/apps/articles/views.py": {
+    "before": "925b4352745073771fa14c14ec5617004200fcef2003f7e7e8df5a04e9f083ff",
+    "after": "5a410d0435bd255170fd1e115ae19fc54539820a6f10d8b143c8113f6c728f39",
+    "operations": [
+      [
+        9,
+        9,
+        [
+          "from .relations import normalize_tag\n"
+        ]
+      ],
+      [
+        33,
+        34,
+        [
+          "            queryset = queryset.filter(tags__slug=normalize_tag(tag))\n"
+        ]
+      ]
+    ]
+  },
+  "web/src/reducers/editor.js": {
+    "before": "90e9964e0ea35c0fc415097cd172fd05de13922a82ea277df388fcadf8d70638",
+    "after": "4a39d11fc43cdd3f32624e27ae8f5f95f253731d7ad1c6f341ad3e59181a8fb4",
+    "operations": [
+      [
+        9,
+        9,
+        [
+          "\n",
+          "const normalizeTag = tag => tag.trim().toLowerCase();\n",
+          "\n",
+          "const normalizeTags = (tags = []) =>\n",
+          "  Array.from(new Set(tags.map(normalizeTag).filter(Boolean)));\n"
+        ]
+      ],
+      [
+        20,
+        21,
+        [
+          "        tagList: action.payload ? normalizeTags(action.payload.article.tagList) : []\n"
+        ]
+      ],
+      [
+        38,
+        39,
+        [
+          "        tagList: normalizeTags([...(state.tagList || []), state.tagInput || '']),\n"
+        ]
+      ],
+      [
+        41,
+        42,
+        [
+          "    case REMOVE_TAG: {\n",
+          "      const removed = normalizeTag(action.tag);\n"
+        ]
+      ],
+      [
+        44,
+        45,
+        [
+          "        tagList: state.tagList.filter(tag => tag !== removed)\n"
+        ]
+      ],
+      [
+        46,
+        46,
+        [
+          "    }\n"
+        ]
+      ]
+    ]
+  },
+  "web/test/editor.test.js": {
+    "before": null,
+    "after": "67f0a2c3502963d3b7a2740ae00ef94b5cab4fe47a754356c58c426c885767b4",
+    "operations": [
+      [
+        0,
+        0,
+        [
+          "const { test, after } = require('node:test');\n",
+          "const assert = require('node:assert/strict');\n",
+          "const { buildSync } = require('esbuild');\n",
+          "const { JSDOM } = require('jsdom');\n",
+          "\n",
+          "// Load React 16's timer scheduler before jsdom so Node can close all handles.\n",
+          "require('scheduler');\n",
+          "const dom = new JSDOM('<div id=\"root\"></div>', { pretendToBeVisual: true });\n",
+          "global.window = dom.window;\n",
+          "global.document = window.document;\n",
+          "after(() => dom.window.close());\n",
+          "\n",
+          "const React = require('react');\n",
+          "const ReactDOM = require('react-dom');\n",
+          "const { Simulate } = require('react-dom/test-utils');\n",
+          "const { Provider } = require('react-redux');\n",
+          "const { createStore, combineReducers } = require('redux');\n",
+          "\n",
+          "// Bundle the JSX and reducer together so the tests can stub the same API client.\n",
+          "const bundle = buildSync({\n",
+          "  stdin: {\n",
+          "    contents: `\n",
+          "      export { default as Editor } from './src/components/Editor';\n",
+          "      export { default as editor } from './src/reducers/editor';\n",
+          "      export { default as agent } from './src/agent';\n",
+          "    `,\n",
+          "    resolveDir: process.cwd()\n",
+          "  },\n",
+          "  bundle: true,\n",
+          "  platform: 'node',\n",
+          "  packages: 'external',\n",
+          "  loader: { '.js': 'jsx' },\n",
+          "  write: false\n",
+          "});\n",
+          "const app = { exports: {} };\n",
+          "new Function('require', 'module', bundle.outputFiles[0].text)(require, app);\n",
+          "const { Editor, editor, agent } = app.exports;\n",
+          "\n",
+          "function mount(t, article) {\n",
+          "  const root = document.getElementById('root');\n",
+          "  const store = createStore(combineReducers({ editor }));\n",
+          "  const slug = article && article.slug;\n",
+          "  if (article) t.mock.method(agent.Articles, 'get', () => ({ article }));\n",
+          "  const submit = t.mock.method(agent.Articles, slug ? 'update' : 'create', () => ({}));\n",
+          "  ReactDOM.render(React.createElement(Provider, { store },\n",
+          "    React.createElement(Editor, { match: { params: { slug } } })\n",
+          "  ), root);\n",
+          "  t.after(() => ReactDOM.unmountComponentAtNode(root));\n",
+          "\n",
+          "  const input = root.querySelector('[placeholder=\"Enter tags\"]');\n",
+          "  return {\n",
+          "    enter(value) {\n",
+          "      Simulate.change(input, { target: { value } });\n",
+          "      Simulate.keyUp(input, { keyCode: 13 });\n",
+          "      assert.equal(input.value, '');\n",
+          "    },\n",
+          "    tags: () => Array.from(root.querySelectorAll('.tag-pill'), el => el.textContent),\n",
+          "    removeFirst: () => Simulate.click(root.querySelector('.tag-pill i')),\n",
+          "    publish() {\n",
+          "      Simulate.click(root.querySelector('button'));\n",
+          "      assert.equal(submit.mock.callCount(), 1);\n",
+          "      return submit.mock.calls[0].arguments[0];\n",
+          "    }\n",
+          "  };\n",
+          "}\n",
+          "\n",
+          "test('Enter clears input and publishes unique tags in first-seen order', t => {\n",
+          "  const page = mount(t);\n",
+          "  [' React ', 'JS', ' react', '   ', '', 'js '].forEach(page.enter);\n",
+          "  assert.deepEqual(page.tags(), ['react', 'js']);\n",
+          "  assert.deepEqual(page.publish().tagList, ['react', 'js']);\n",
+          "});\n",
+          "\n",
+          "test('loading normalizes old tags and removed tags can be added again', t => {\n",
+          "  const article = {\n",
+          "    slug: 'old', title: 'Old', body: 'Body', description: 'Description',\n",
+          "    tagList: Object.freeze([' JS ', 'React', 'js', ' ', 'REACT'])\n",
+          "  };\n",
+          "  const page = mount(t, article);\n",
+          "  assert.deepEqual(page.tags(), ['js', 'react']);\n",
+          "  page.removeFirst();\n",
+          "  assert.deepEqual(page.tags(), ['react']);\n",
+          "  page.enter(' Js ');\n",
+          "  assert.deepEqual(page.publish(), { ...article, tagList: ['react', 'js'] });\n",
+          "});\n"
+        ]
+      ]
+    ]
+  }
+}

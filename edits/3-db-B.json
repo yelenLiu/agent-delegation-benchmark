@@ -1,0 +1,243 @@
+{
+  "src/adapters/node/DataFile.test.ts": {
+    "before": null,
+    "after": "75b34ffbdbfb0a0e9ea102ed13984f03890222a692d1464103db5b94ab7ccffa",
+    "operations": [
+      [
+        0,
+        0,
+        [
+          "import { deepStrictEqual, rejects, strictEqual, throws } from 'node:assert'\n",
+          "import { readFileSync, writeFileSync } from 'node:fs'\n",
+          "import { pathToFileURL } from 'node:url'\n",
+          "\n",
+          "import { temporaryFile } from 'tempy'\n",
+          "\n",
+          "import * as browser from '../../browser.js'\n",
+          "import * as core from '../../index.js'\n",
+          "import { DataFile, DataFileSync, JSONFile, JSONFileSync } from '../../node.js'\n",
+          "\n",
+          "export function testNodeOnlyExports(): void {\n",
+          "  for (const entry of [browser, core]) {\n",
+          "    strictEqual('DataFile' in entry, false)\n",
+          "    strictEqual('DataFileSync' in entry, false)\n",
+          "  }\n",
+          "}\n",
+          "\n",
+          "export async function testDataFileCodecs(): Promise<void> {\n",
+          "  for (const File of [DataFile, DataFileSync]) {\n",
+          "    const path = pathToFileURL(temporaryFile())\n",
+          "    const parsed: string[] = []\n",
+          "    const encoded: number[] = []\n",
+          "    const file = new File<number>(path, {\n",
+          "      parse(text) {\n",
+          "        parsed.push(text)\n",
+          "        return text.length\n",
+          "      },\n",
+          "      stringify(data) {\n",
+          "        encoded.push(data)\n",
+          "        return '*'.repeat(data)\n",
+          "      },\n",
+          "    })\n",
+          "\n",
+          "    strictEqual(await file.read(), null)\n",
+          "    strictEqual(await file.write(3), undefined)\n",
+          "    strictEqual(readFileSync(path, 'utf8'), '***')\n",
+          "    strictEqual(await file.read(), 3)\n",
+          "    writeFileSync(path, '')\n",
+          "    strictEqual(await file.read(), 0)\n",
+          "    deepStrictEqual(parsed, ['***', ''])\n",
+          "    deepStrictEqual(encoded, [3])\n",
+          "  }\n",
+          "}\n",
+          "\n",
+          "export async function testDataFileErrors(): Promise<void> {\n",
+          "  const path = temporaryFile()\n",
+          "  writeFileSync(path, 'original')\n",
+          "  const parseError = new Error('parse')\n",
+          "  const stringifyError = new Error('stringify')\n",
+          "  const codec = {\n",
+          "    parse(): never {\n",
+          "      throw parseError\n",
+          "    },\n",
+          "    stringify(): never {\n",
+          "      throw stringifyError\n",
+          "    },\n",
+          "  }\n",
+          "  const file = new DataFile<number>(path, codec)\n",
+          "  const sync = new DataFileSync<number>(path, codec)\n",
+          "  await rejects(file.read(), (error: unknown) => error === parseError)\n",
+          "  throws(() => sync.read(), (error: unknown) => error === parseError)\n",
+          "  for (const adapter of [file, sync]) {\n",
+          "    throws(() => adapter.write(1), (error: unknown) => error === stringifyError)\n",
+          "    strictEqual(readFileSync(path, 'utf8'), 'original')\n",
+          "  }\n",
+          "}\n",
+          "\n",
+          "export async function testJSONFileFormat(): Promise<void> {\n",
+          "  const path = temporaryFile()\n",
+          "  const file = new JSONFile(path)\n",
+          "  const sync = new JSONFileSync(path)\n",
+          "  for (const adapter of [file, sync]) {\n",
+          "    await adapter.write({ a: 1 })\n",
+          "    strictEqual(readFileSync(path, 'utf8'), '{\\n  \"a\": 1\\n}')\n",
+          "    writeFileSync(path, '{')\n",
+          "  }\n",
+          "  await rejects(file.read(), SyntaxError)\n",
+          "  throws(() => sync.read(), SyntaxError)\n",
+          "}\n"
+        ]
+      ]
+    ]
+  },
+  "src/adapters/node/DataFile.ts": {
+    "before": null,
+    "after": "824090e686d0fb5bd1ca6766589143b374f74c918998f9ce25fbef1e850a8fa0",
+    "operations": [
+      [
+        0,
+        0,
+        [
+          "import { PathLike } from 'node:fs'\n",
+          "\n",
+          "import { Adapter, SyncAdapter } from '../../core/Low.js'\n",
+          "import { TextFile, TextFileSync } from './TextFile.js'\n",
+          "\n",
+          "type Codec<T> = {\n",
+          "  parse: (text: string) => T\n",
+          "  stringify: (data: T) => string\n",
+          "}\n",
+          "\n",
+          "export class DataFile<T> implements Adapter<T> {\n",
+          "  #adapter: TextFile\n",
+          "  #codec: Codec<T>\n",
+          "\n",
+          "  constructor(filename: PathLike, codec: Codec<T>) {\n",
+          "    this.#adapter = new TextFile(filename)\n",
+          "    this.#codec = codec\n",
+          "  }\n",
+          "\n",
+          "  async read(): Promise<T | null> {\n",
+          "    const text = await this.#adapter.read()\n",
+          "    return text === null ? null : this.#codec.parse(text)\n",
+          "  }\n",
+          "\n",
+          "  write(data: T): Promise<void> {\n",
+          "    return this.#adapter.write(this.#codec.stringify(data))\n",
+          "  }\n",
+          "}\n",
+          "\n",
+          "export class DataFileSync<T> implements SyncAdapter<T> {\n",
+          "  #adapter: TextFileSync\n",
+          "  #codec: Codec<T>\n",
+          "\n",
+          "  constructor(filename: PathLike, codec: Codec<T>) {\n",
+          "    this.#adapter = new TextFileSync(filename)\n",
+          "    this.#codec = codec\n",
+          "  }\n",
+          "\n",
+          "  read(): T | null {\n",
+          "    const text = this.#adapter.read()\n",
+          "    return text === null ? null : this.#codec.parse(text)\n",
+          "  }\n",
+          "\n",
+          "  write(data: T): void {\n",
+          "    this.#adapter.write(this.#codec.stringify(data))\n",
+          "  }\n",
+          "}\n"
+        ]
+      ]
+    ]
+  },
+  "src/adapters/node/JSONFile.ts": {
+    "before": "ac25a02a71850c48665bab71044faa5417712e93c01064777ec62cd95ab065f3",
+    "after": "3fd13e31545af06ab18b94d81022427093c25f95876e4ec479d80438a87b8616",
+    "operations": [
+      [
+        0,
+        1,
+        [
+          "import { PathLike } from 'node:fs'\n"
+        ]
+      ],
+      [
+        2,
+        4,
+        [
+          "import { DataFile, DataFileSync } from './DataFile.js'\n"
+        ]
+      ],
+      [
+        5,
+        7,
+        [
+          "const json = {\n",
+          "  parse: JSON.parse,\n",
+          "  stringify: (data: unknown) => JSON.stringify(data, null, 2),\n",
+          "}\n"
+        ]
+      ],
+      [
+        8,
+        8,
+        [
+          "export class JSONFile<T> extends DataFile<T> {\n"
+        ]
+      ],
+      [
+        9,
+        23,
+        [
+          "    super(filename, json)\n"
+        ]
+      ],
+      [
+        26,
+        29,
+        [
+          "export class JSONFileSync<T> extends DataFileSync<T> {\n"
+        ]
+      ],
+      [
+        30,
+        44,
+        [
+          "    super(filename, json)\n"
+        ]
+      ]
+    ]
+  },
+  "src/adapters/node/TextFile.ts": {
+    "before": "7248e134dde3cf79859c6c3fe470c161c8dfbb774e4f9f52fbfc2868853e8ce2",
+    "after": "5f3b718536119b8a6f41997c5ff3e0e80d28b533831bbc4f8f519e5df3f8dcbe",
+    "operations": [
+      [
+        3,
+        3,
+        [
+          "import { fileURLToPath } from 'node:url'\n"
+        ]
+      ],
+      [
+        43,
+        44,
+        [
+          "    const f = filename instanceof URL ? fileURLToPath(filename) : filename.toString()\n"
+        ]
+      ]
+    ]
+  },
+  "src/node.ts": {
+    "before": "7feb758a532726f0cfee864a4c841c91f11749c0351ffd4569862ccb6f392a35",
+    "after": "3301cf6a0a56bc937b5de587830a80dadb89e8448cafbdbc4dfa3bc560914e23",
+    "operations": [
+      [
+        0,
+        0,
+        [
+          "export * from './adapters/node/DataFile.js'\n"
+        ]
+      ]
+    ]
+  }
+}

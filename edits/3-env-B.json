@@ -1,0 +1,105 @@
+{
+  "src/dotenv/main.py": {
+    "before": "27e9b390d4432c14b41a796d8e66415a01ca2ee2eeb331d447888d101f4b631e",
+    "after": "09eb77ddbb0542c273234721ce44723985c57141833bdb6501fbd39534a93be7",
+    "operations": [
+      [
+        218,
+        219,
+        [
+          "        escaped = value_to_set.replace(\"\\\\\", \"\\\\\\\\\").replace(\"'\", \"\\\\'\")\n",
+          "        value_out = f\"'{escaped}'\"\n"
+        ]
+      ]
+    ]
+  },
+  "src/dotenv/parser.py": {
+    "before": "2dfc1a909cf8994ef87320952958256b9e19b91990cdcf07090061aaf7f6bb93",
+    "after": "5171992aff3d053c15b13a91ad46a8d3fe18b68bc812552cb990820dc9d8e19b",
+    "operations": [
+      [
+        24,
+        26,
+        [
+          "_single_quoted_value = make_regex(r\"'((?:\\\\.|[^\\\\'])*)'\", extra_flags=re.DOTALL)\n",
+          "_double_quoted_value = make_regex(r'\"((?:\\\\.|[^\\\\\"])*)\"', extra_flags=re.DOTALL)\n"
+        ]
+      ],
+      [
+        156,
+        158,
+        [
+          "            (equal_sign,) = reader.read_regex(_equal_sign)\n",
+          "            if equal_sign != \"=\" and reader.peek(1) == \"#\":\n",
+          "                value: Optional[str] = \"\"\n",
+          "            else:\n",
+          "                value = parse_value(reader)\n"
+        ]
+      ]
+    ]
+  },
+  "tests/test_main.py": {
+    "before": "05955029771c415c3cf980466b23f37d70b1be246269b422273f90a8a5f0976b",
+    "after": "b02a573a6c1f2563566ff4b27c18d7ee371e8d07b0088845f1d45231287dd8e1",
+    "operations": [
+      [
+        54,
+        54,
+        [
+          "\n",
+          "\n",
+          "@pytest.mark.parametrize(\"quote_mode\", [\"always\", \"auto\"])\n",
+          "@pytest.mark.parametrize(\"value\", [r\"\\\\server\\share\", \"a\\\\'b\\\"c\", \"end\\\\\", \"end\\\\\\\\\"])\n",
+          "def test_set_key_backslash_round_trip(dotenv_path, quote_mode, value):\n",
+          "    dotenv_path.write_text(\"a=old\\nb='next'\\n\")\n",
+          "\n",
+          "    result = dotenv.set_key(dotenv_path, \"a\", value, quote_mode=quote_mode, export=True)\n",
+          "\n",
+          "    assert result == (True, \"a\", value)\n",
+          "    assert dotenv_path.read_text().startswith(\"export a='\")\n",
+          "    assert dotenv.dotenv_values(dotenv_path) == {\"a\": value, \"b\": \"next\"}\n",
+          "\n",
+          "\n",
+          "def test_set_key_never_preserves_backslashes(dotenv_path):\n",
+          "    value = \"a\\\\'b\\\\\"\n",
+          "    dotenv.set_key(dotenv_path, \"a\", value, quote_mode=\"never\")\n",
+          "    assert dotenv_path.read_text() == f\"a={value}\\n\"\n"
+        ]
+      ]
+    ]
+  },
+  "tests/test_parser.py": {
+    "before": "05af291a82e5e2f24c6d18b8f0e2a9e741a43006853d522228e8e970723f71a6",
+    "after": "1574971f50df6e510ed3589847ca5388961548543557ac463ade6d715140635b",
+    "operations": [
+      [
+        582,
+        582,
+        [
+          "\n",
+          "\n",
+          "@pytest.mark.parametrize(\"quote\", [\"'\", '\"'])\n",
+          "def test_quoted_backslashes_and_next_binding(quote):\n",
+          "    escaped_quote = \"\\\\\" * 3 + quote\n",
+          "    first = f\"a={quote}{escaped_quote}\\\\q\\\\\\nend\\\\\\\\{quote}\\n\"\n",
+          "    second = f\"b={quote}next{quote}\\n\"\n",
+          "\n",
+          "    assert list(parse_stream(io.StringIO(first + second))) == [\n",
+          "        Binding(\"a\", \"\\\\\" + quote + \"\\\\q\\\\\\nend\\\\\", Original(first, 1), False),\n",
+          "        Binding(\"b\", \"next\", Original(second, 3), False),\n",
+          "    ]\n",
+          "\n",
+          "\n",
+          "@pytest.mark.parametrize(\n",
+          "    \"line,value\",\n",
+          "    [(\"a= #comment\", \"\"), (\"export a =\\t#comment\", \"\"), (\"a=#value\", \"#value\")],\n",
+          ")\n",
+          "def test_comment_after_equal_sign(line, value):\n",
+          "    assert list(parse_stream(io.StringIO(line))) == [\n",
+          "        Binding(\"a\", value, Original(line, 1), False)\n",
+          "    ]\n"
+        ]
+      ]
+    ]
+  }
+}

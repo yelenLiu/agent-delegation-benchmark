@@ -1,0 +1,219 @@
+{
+  "date": "2026-12-21",
+  "arm": "A",
+  "task": "tags",
+  "seconds": 135.68501245899984,
+  "rc": 0,
+  "tokens": 343066,
+  "cli": "0.179.0-alpha.5.1",
+  "prompt_sha256": "0e0e0b56230277df77cada1db1ef8e8b4c653a3a854ae9719391a40c97baef21",
+  "fields": [
+    "elapsed_s",
+    "input_tokens",
+    "cached_input_tokens",
+    "cache_write_input_tokens",
+    "output_tokens",
+    "reasoning_output_tokens",
+    "total_tokens"
+  ],
+  "total": {
+    "input_tokens": 339077,
+    "cached_input_tokens": 320418,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 3989,
+    "reasoning_output_tokens": 152,
+    "total_tokens": 343066
+  },
+  "threads": [
+    {
+      "role": "main",
+      "models": [
+        [
+          "gpt-6.3-astra",
+          "medium"
+        ]
+      ],
+      "start": 0.0,
+      "end": 130.911,
+      "compactions": 0,
+      "spawn": [],
+      "usage": {
+        "input_tokens": 339077,
+        "cached_input_tokens": 320418,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3989,
+        "reasoning_output_tokens": 152,
+        "total_tokens": 343066
+      },
+      "requests": [
+        [
+          7.621,
+          14448,
+          9472,
+          0,
+          106,
+          0,
+          14554
+        ],
+        [
+          10.486,
+          14685,
+          14445,
+          0,
+          56,
+          0,
+          14741
+        ],
+        [
+          13.655,
+          16336,
+          14656,
+          0,
+          59,
+          0,
+          16395
+        ],
+        [
+          18.132,
+          19863,
+          16333,
+          0,
+          75,
+          0,
+          19938
+        ],
+        [
+          22.334,
+          21120,
+          19860,
+          0,
+          83,
+          40,
+          21203
+        ],
+        [
+          52.973,
+          21727,
+          21117,
+          0,
+          1411,
+          14,
+          23138
+        ],
+        [
+          56.915,
+          23318,
+          21724,
+          0,
+          90,
+          19,
+          23408
+        ],
+        [
+          87.354,
+          23864,
+          23315,
+          0,
+          919,
+          18,
+          24783
+        ],
+        [
+          92.809,
+          24822,
+          23861,
+          0,
+          37,
+          0,
+          24859
+        ],
+        [
+          96.768,
+          25549,
+          24803,
+          0,
+          90,
+          18,
+          25639
+        ],
+        [
+          100.603,
+          26005,
+          25527,
+          0,
+          92,
+          0,
+          26097
+        ],
+        [
+          103.593,
+          26141,
+          26002,
+          0,
+          53,
+          0,
+          26194
+        ],
+        [
+          108.86,
+          26297,
+          26138,
+          0,
+          119,
+          15,
+          26416
+        ],
+        [
+          123.271,
+          26887,
+          26281,
+          0,
+          558,
+          22,
+          27445
+        ],
+        [
+          130.909,
+          28015,
+          26884,
+          0,
+          241,
+          6,
+          28256
+        ]
+      ]
+    }
+  ],
+  "order": 15,
+  "grade": {
+    "task": "tags",
+    "files": {
+      "api/conduit/apps/articles/relations.py": "ee7f7903013afa34bab1e43f14ab0fd5eaac943e816a16e40d596809a785419c",
+      "api/conduit/apps/articles/serializers.py": "1a3588dd77ee3a01e04855f95a8756d4cc4eccaf99260b7b906822dd3ad2fbef",
+      "api/conduit/apps/articles/tests.py": "14f92da65cbd4f789500f11c3707b37325e2dd5da8061503eb3cd343f6133df0",
+      "api/conduit/apps/articles/views.py": "5a410d0435bd255170fd1e115ae19fc54539820a6f10d8b143c8113f6c728f39",
+      "web/src/reducers/editor.js": "4a39d11fc43cdd3f32624e27ae8f5f95f253731d7ad1c6f341ad3e59181a8fb4",
+      "web/test/editor.test.js": "67f0a2c3502963d3b7a2740ae00ef94b5cab4fe47a754356c58c426c885767b4"
+    },
+    "outside": [],
+    "self": {
+      "api": 0,
+      "web": 0
+    },
+    "external": {
+      "hidden": 0
+    },
+    "passes": 25,
+    "failed": [],
+    "target": 25,
+    "automatic": true
+  },
+  "review": {
+    "ok": true,
+    "reason": "ok"
+  },
+  "passed": true,
+  "scope_note": null,
+  "strict": true,
+  "patch_sha256": "201be596ee31e5561b9ec85f74a7a8ec5687103644f79ad0bd11e423ddf18151"
+}

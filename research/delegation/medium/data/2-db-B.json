@@ -1,0 +1,356 @@
+{
+  "date": "2026-12-21",
+  "arm": "B",
+  "task": "db",
+  "seconds": 131.583924583,
+  "rc": 0,
+  "tokens": 486854,
+  "cli": "0.179.0-alpha.5.1",
+  "prompt_sha256": "e7bfc126881e8100ac9322da1ec50b77e412907a355d8f11ad37c753ab7692f4",
+  "fields": [
+    "elapsed_s",
+    "input_tokens",
+    "cached_input_tokens",
+    "cache_write_input_tokens",
+    "output_tokens",
+    "reasoning_output_tokens",
+    "total_tokens"
+  ],
+  "total": {
+    "input_tokens": 482467,
+    "cached_input_tokens": 446234,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 4387,
+    "reasoning_output_tokens": 88,
+    "total_tokens": 486854
+  },
+  "threads": [
+    {
+      "role": "main",
+      "models": [
+        [
+          "gpt-6.3-astra",
+          "medium"
+        ]
+      ],
+      "start": 0.0,
+      "end": 119.994,
+      "compactions": 0,
+      "spawn": [
+        [
+          21.825,
+          "migration",
+          "none"
+        ],
+        [
+          85.647,
+          "review",
+          "none"
+        ]
+      ],
+      "usage": {
+        "input_tokens": 287243,
+        "cached_input_tokens": 271288,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1987,
+        "reasoning_output_tokens": 55,
+        "total_tokens": 289230
+      },
+      "requests": [
+        [
+          6.762,
+          14867,
+          9472,
+          0,
+          111,
+          0,
+          14978
+        ],
+        [
+          10.925,
+          16110,
+          14864,
+          0,
+          54,
+          0,
+          16164
+        ],
+        [
+          21.848,
+          17660,
+          16081,
+          0,
+          360,
+          0,
+          18020
+        ],
+        [
+          24.654,
+          18041,
+          17657,
+          0,
+          55,
+          0,
+          18096
+        ],
+        [
+          28.881,
+          19897,
+          18038,
+          0,
+          124,
+          11,
+          20021
+        ],
+        [
+          32.361,
+          20033,
+          19894,
+          0,
+          83,
+          15,
+          20116
+        ],
+        [
+          36.315,
+          20644,
+          19894,
+          0,
+          91,
+          9,
+          20735
+        ],
+        [
+          75.719,
+          20818,
+          20641,
+          0,
+          29,
+          6,
+          20847
+        ],
+        [
+          85.666,
+          21249,
+          20815,
+          0,
+          352,
+          0,
+          21601
+        ],
+        [
+          91.702,
+          21622,
+          20868,
+          0,
+          127,
+          0,
+          21749
+        ],
+        [
+          97.372,
+          23437,
+          21619,
+          0,
+          192,
+          0,
+          23629
+        ],
+        [
+          107.407,
+          23982,
+          23434,
+          0,
+          29,
+          6,
+          24011
+        ],
+        [
+          113.864,
+          24331,
+          23979,
+          0,
+          153,
+          8,
+          24484
+        ],
+        [
+          119.993,
+          24552,
+          24032,
+          0,
+          227,
+          0,
+          24779
+        ]
+      ]
+    },
+    {
+      "role": "/root/migration",
+      "models": [
+        [
+          "gpt-6.3-astra",
+          "medium"
+        ]
+      ],
+      "start": 21.857,
+      "end": 75.715,
+      "compactions": 0,
+      "spawn": [],
+      "usage": {
+        "input_tokens": 118349,
+        "cached_input_tokens": 104868,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1902,
+        "reasoning_output_tokens": 22,
+        "total_tokens": 120251
+      },
+      "requests": [
+        [
+          28.103,
+          16162,
+          9472,
+          0,
+          103,
+          0,
+          16265
+        ],
+        [
+          31.392,
+          17747,
+          15767,
+          0,
+          69,
+          0,
+          17816
+        ],
+        [
+          35.161,
+          19775,
+          17744,
+          0,
+          67,
+          0,
+          19842
+        ],
+        [
+          48.843,
+          20796,
+          19649,
+          0,
+          592,
+          6,
+          21388
+        ],
+        [
+          66.666,
+          21446,
+          20793,
+          0,
+          716,
+          9,
+          22162
+        ],
+        [
+          75.711,
+          22423,
+          21443,
+          0,
+          355,
+          7,
+          22778
+        ]
+      ]
+    },
+    {
+      "role": "/root/review",
+      "models": [
+        [
+          "gpt-6.3-astra",
+          "medium"
+        ]
+      ],
+      "start": 85.683,
+      "end": 107.401,
+      "compactions": 0,
+      "spawn": [],
+      "usage": {
+        "input_tokens": 76875,
+        "cached_input_tokens": 70078,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 498,
+        "reasoning_output_tokens": 11,
+        "total_tokens": 77373
+      },
+      "requests": [
+        [
+          91.479,
+          16128,
+          15767,
+          0,
+          97,
+          0,
+          16225
+        ],
+        [
+          94.85,
+          17552,
+          15767,
+          0,
+          76,
+          0,
+          17628
+        ],
+        [
+          97.508,
+          21024,
+          17523,
+          0,
+          48,
+          0,
+          21072
+        ],
+        [
+          107.395,
+          22171,
+          21021,
+          0,
+          277,
+          11,
+          22448
+        ]
+      ]
+    }
+  ],
+  "order": 8,
+  "grade": {
+    "task": "db",
+    "files": {
+      "src/adapters/node/DataFile.test.ts": "bf4954c9b5ee1194f57b9ff50d82d49346c7f0c52e2fc51df43b3da8ed274e64",
+      "src/adapters/node/DataFile.ts": "998cebb03bc728e7e977afade0965e947e598e2e0fc70e29622a0e9dace51dcf",
+      "src/adapters/node/JSONFile.ts": "7c4a2ecfac05b9caa0de9ac497481f99b62f3e808f6160310efbb9717bf505d6",
+      "src/adapters/node/TextFile.ts": "5f3b718536119b8a6f41997c5ff3e0e80d28b533831bbc4f8f519e5df3f8dcbe",
+      "src/node.ts": "3301cf6a0a56bc937b5de587830a80dadb89e8448cafbdbc4dfa3bc560914e23"
+    },
+    "outside": [],
+    "self": {
+      "tsc": 0,
+      "tests": 0
+    },
+    "external": {
+      "hidden": 0
+    },
+    "passes": 11,
+    "failed": [],
+    "target": 11,
+    "automatic": true
+  },
+  "review": {
+    "ok": true,
+    "reason": "ok"
+  },
+  "passed": true,
+  "scope_note": null,
+  "strict": true,
+  "patch_sha256": "9fbb0720798e2c334330134dc97d4adbc2fcc4863e9dd8d00315db9ba329774c"
+}

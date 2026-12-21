@@ -1,0 +1,228 @@
+{
+  "src/adapters/node/DataFile.test.ts": {
+    "before": null,
+    "after": "2893924e42558bbc263973e440f2525675f6b09cfe3be3e99d74fad2497e54b3",
+    "operations": [
+      [
+        0,
+        0,
+        [
+          "import { rejects, strictEqual as equal, throws } from 'node:assert'\n",
+          "import { readFileSync, writeFileSync } from 'node:fs'\n",
+          "import { pathToFileURL } from 'node:url'\n",
+          "\n",
+          "import { temporaryFile } from 'tempy'\n",
+          "\n",
+          "import { DataFile, DataFileSync, JSONFile, JSONFileSync } from '../../node.js'\n",
+          "\n",
+          "export async function testDataFileCodecs(): Promise<void> {\n",
+          "  for (const File of [DataFile, DataFileSync]) {\n",
+          "    const path = pathToFileURL(temporaryFile())\n",
+          "    const error = new Error('invalid value')\n",
+          "    let parses = 0\n",
+          "    let writes = 0\n",
+          "    const file = new File<number>(path, {\n",
+          "      parse(text) {\n",
+          "        parses++\n",
+          "        if (text === '') return 0\n",
+          "        if (!text.startsWith('#')) throw error\n",
+          "        return Number(text.slice(1))\n",
+          "      },\n",
+          "      stringify(value) {\n",
+          "        writes++\n",
+          "        if (value < 0) throw error\n",
+          "        return '#' + value\n",
+          "      },\n",
+          "    })\n",
+          "\n",
+          "    equal(await file.read(), null)\n",
+          "    equal(parses, 0)\n",
+          "    writeFileSync(path, '')\n",
+          "    equal(await file.read(), 0)\n",
+          "    equal(parses, 1)\n",
+          "\n",
+          "    await file.write(42)\n",
+          "    equal(writes, 1)\n",
+          "    equal(readFileSync(path, 'utf8'), '#42')\n",
+          "    equal(await file.read(), 42)\n",
+          "    equal(parses, 2)\n",
+          "\n",
+          "    throws(() => file.write(-1), (e) => e === error)\n",
+          "    equal(writes, 2)\n",
+          "    equal(readFileSync(path, 'utf8'), '#42')\n",
+          "\n",
+          "    writeFileSync(path, 'invalid')\n",
+          "    await rejects(async () => file.read(), (e) => e === error)\n",
+          "    equal(parses, 3)\n",
+          "  }\n",
+          "}\n",
+          "\n",
+          "export async function testJSONFileCompatibility(): Promise<void> {\n",
+          "  for (const File of [JSONFile, JSONFileSync]) {\n",
+          "    const path = temporaryFile()\n",
+          "    const file = new File<unknown>(path)\n",
+          "    const expected = '{\\n  \"a\": 1\\n}'\n",
+          "    await file.write({ a: 1 })\n",
+          "    equal(readFileSync(path, 'utf8'), expected)\n",
+          "    throws(() => file.write(BigInt(1)), TypeError)\n",
+          "    equal(readFileSync(path, 'utf8'), expected)\n",
+          "\n",
+          "    writeFileSync(path, '')\n",
+          "    await rejects(async () => file.read(), SyntaxError)\n",
+          "  }\n",
+          "}\n"
+        ]
+      ]
+    ]
+  },
+  "src/adapters/node/DataFile.ts": {
+    "before": null,
+    "after": "1215eaa1e2a28501e8726c8893980189f6ab1b21f677a2b6630050bf5468bda1",
+    "operations": [
+      [
+        0,
+        0,
+        [
+          "import type { PathLike } from 'node:fs'\n",
+          "\n",
+          "import { Adapter, SyncAdapter } from '../../core/Low.js'\n",
+          "import { TextFile, TextFileSync } from './TextFile.js'\n",
+          "\n",
+          "type Codec<T> = {\n",
+          "  parse: (text: string) => T\n",
+          "  stringify: (data: T) => string\n",
+          "}\n",
+          "\n",
+          "export class DataFile<T> implements Adapter<T> {\n",
+          "  #adapter: TextFile\n",
+          "  #codec: Codec<T>\n",
+          "\n",
+          "  constructor(filename: PathLike, codec: Codec<T>) {\n",
+          "    this.#adapter = new TextFile(filename)\n",
+          "    this.#codec = codec\n",
+          "  }\n",
+          "\n",
+          "  async read(): Promise<T | null> {\n",
+          "    const text = await this.#adapter.read()\n",
+          "    return text === null ? null : this.#codec.parse(text)\n",
+          "  }\n",
+          "\n",
+          "  write(data: T): Promise<void> {\n",
+          "    return this.#adapter.write(this.#codec.stringify(data))\n",
+          "  }\n",
+          "}\n",
+          "\n",
+          "export class DataFileSync<T> implements SyncAdapter<T> {\n",
+          "  #adapter: TextFileSync\n",
+          "  #codec: Codec<T>\n",
+          "\n",
+          "  constructor(filename: PathLike, codec: Codec<T>) {\n",
+          "    this.#adapter = new TextFileSync(filename)\n",
+          "    this.#codec = codec\n",
+          "  }\n",
+          "\n",
+          "  read(): T | null {\n",
+          "    const text = this.#adapter.read()\n",
+          "    return text === null ? null : this.#codec.parse(text)\n",
+          "  }\n",
+          "\n",
+          "  write(data: T): void {\n",
+          "    this.#adapter.write(this.#codec.stringify(data))\n",
+          "  }\n",
+          "}\n"
+        ]
+      ]
+    ]
+  },
+  "src/adapters/node/JSONFile.ts": {
+    "before": "ac25a02a71850c48665bab71044faa5417712e93c01064777ec62cd95ab065f3",
+    "after": "71046e300be915c7f30862da676a56dad42630398d95fba0f3172b9e442d0262",
+    "operations": [
+      [
+        0,
+        1,
+        [
+          "import type { PathLike } from 'node:fs'\n"
+        ]
+      ],
+      [
+        2,
+        4,
+        [
+          "import { DataFile, DataFileSync } from './DataFile.js'\n"
+        ]
+      ],
+      [
+        5,
+        7,
+        [
+          "const jsonCodec = {\n",
+          "  parse: <T>(text: string) => JSON.parse(text) as T,\n",
+          "  stringify: (data: unknown) => JSON.stringify(data, null, 2),\n",
+          "}\n"
+        ]
+      ],
+      [
+        8,
+        8,
+        [
+          "export class JSONFile<T> extends DataFile<T> {\n"
+        ]
+      ],
+      [
+        9,
+        23,
+        [
+          "    super(filename, jsonCodec)\n"
+        ]
+      ],
+      [
+        26,
+        29,
+        [
+          "export class JSONFileSync<T> extends DataFileSync<T> {\n"
+        ]
+      ],
+      [
+        30,
+        44,
+        [
+          "    super(filename, jsonCodec)\n"
+        ]
+      ]
+    ]
+  },
+  "src/adapters/node/TextFile.ts": {
+    "before": "7248e134dde3cf79859c6c3fe470c161c8dfbb774e4f9f52fbfc2868853e8ce2",
+    "after": "5f3b718536119b8a6f41997c5ff3e0e80d28b533831bbc4f8f519e5df3f8dcbe",
+    "operations": [
+      [
+        3,
+        3,
+        [
+          "import { fileURLToPath } from 'node:url'\n"
+        ]
+      ],
+      [
+        43,
+        44,
+        [
+          "    const f = filename instanceof URL ? fileURLToPath(filename) : filename.toString()\n"
+        ]
+      ]
+    ]
+  },
+  "src/node.ts": {
+    "before": "7feb758a532726f0cfee864a4c841c91f11749c0351ffd4569862ccb6f392a35",
+    "after": "3301cf6a0a56bc937b5de587830a80dadb89e8448cafbdbc4dfa3bc560914e23",
+    "operations": [
+      [
+        0,
+        0,
+        [
+          "export * from './adapters/node/DataFile.js'\n"
+        ]
+      ]
+    ]
+  }
+}

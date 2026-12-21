@@ -1,0 +1,575 @@
+{
+  "date": "2026-12-21",
+  "arm": "B",
+  "task": "tags",
+  "seconds": 153.88700749999998,
+  "rc": 0,
+  "tokens": 925278,
+  "cli": "0.179.0-alpha.5.1",
+  "prompt_sha256": "5f0824ffb201a79504e2353083ef1550201db4948ba351da6d7772cd13b0db2a",
+  "fields": [
+    "elapsed_s",
+    "input_tokens",
+    "cached_input_tokens",
+    "cache_write_input_tokens",
+    "output_tokens",
+    "reasoning_output_tokens",
+    "total_tokens"
+  ],
+  "total": {
+    "input_tokens": 917894,
+    "cached_input_tokens": 856239,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 7384,
+    "reasoning_output_tokens": 305,
+    "total_tokens": 925278
+  },
+  "threads": [
+    {
+      "role": "main",
+      "models": [
+        [
+          "gpt-6.3-astra",
+          "medium"
+        ]
+      ],
+      "start": 0.0,
+      "end": 146.825,
+      "compactions": 0,
+      "spawn": [
+        [
+          23.456,
+          "api",
+          "none"
+        ],
+        [
+          32.409,
+          "web",
+          "none"
+        ],
+        [
+          90.69,
+          "web_review",
+          "none"
+        ],
+        [
+          98.194,
+          "api_review",
+          "none"
+        ]
+      ],
+      "usage": {
+        "input_tokens": 426912,
+        "cached_input_tokens": 404403,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2443,
+        "reasoning_output_tokens": 75,
+        "total_tokens": 429355
+      },
+      "requests": [
+        [
+          8.043,
+          14960,
+          9472,
+          0,
+          107,
+          0,
+          15067
+        ],
+        [
+          11.646,
+          15132,
+          14957,
+          0,
+          73,
+          0,
+          15205
+        ],
+        [
+          14.986,
+          17810,
+          15129,
+          0,
+          55,
+          0,
+          17865
+        ],
+        [
+          23.484,
+          19531,
+          17807,
+          0,
+          301,
+          0,
+          19832
+        ],
+        [
+          32.427,
+          19852,
+          19528,
+          0,
+          268,
+          0,
+          20120
+        ],
+        [
+          35.113,
+          20140,
+          19849,
+          0,
+          57,
+          0,
+          20197
+        ],
+        [
+          38.836,
+          22010,
+          20137,
+          0,
+          87,
+          8,
+          22097
+        ],
+        [
+          83.97,
+          23355,
+          22007,
+          0,
+          29,
+          6,
+          23384
+        ],
+        [
+          90.702,
+          23612,
+          23352,
+          0,
+          239,
+          0,
+          23851
+        ],
+        [
+          98.215,
+          24118,
+          23405,
+          0,
+          269,
+          0,
+          24387
+        ],
+        [
+          103.237,
+          24408,
+          23869,
+          0,
+          149,
+          0,
+          24557
+        ],
+        [
+          108.608,
+          27250,
+          24405,
+          0,
+          54,
+          7,
+          27304
+        ],
+        [
+          111.521,
+          28232,
+          27247,
+          0,
+          29,
+          12,
+          28261
+        ],
+        [
+          115.1,
+          28495,
+          28229,
+          0,
+          51,
+          0,
+          28546
+        ],
+        [
+          122.141,
+          28930,
+          28229,
+          0,
+          156,
+          20,
+          29086
+        ],
+        [
+          129.175,
+          29321,
+          28927,
+          0,
+          184,
+          0,
+          29505
+        ],
+        [
+          137.531,
+          29718,
+          28927,
+          0,
+          35,
+          12,
+          29753
+        ],
+        [
+          146.824,
+          30038,
+          28927,
+          0,
+          300,
+          10,
+          30338
+        ]
+      ]
+    },
+    {
+      "role": "/root/api",
+      "models": [
+        [
+          "gpt-6.3-astra",
+          "medium"
+        ]
+      ],
+      "start": 23.492,
+      "end": 87.507,
+      "compactions": 0,
+      "spawn": [],
+      "usage": {
+        "input_tokens": 162729,
+        "cached_input_tokens": 149148,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2088,
+        "reasoning_output_tokens": 82,
+        "total_tokens": 164817
+      },
+      "requests": [
+        [
+          29.656,
+          16099,
+          9472,
+          0,
+          86,
+          0,
+          16185
+        ],
+        [
+          33.893,
+          19097,
+          15791,
+          0,
+          70,
+          0,
+          19167
+        ],
+        [
+          36.791,
+          20174,
+          19068,
+          0,
+          54,
+          0,
+          20228
+        ],
+        [
+          43.932,
+          20676,
+          20171,
+          0,
+          259,
+          35,
+          20935
+        ],
+        [
+          54.683,
+          20992,
+          20673,
+          0,
+          383,
+          11,
+          21375
+        ],
+        [
+          59.864,
+          21399,
+          20989,
+          0,
+          135,
+          13,
+          21534
+        ],
+        [
+          80.644,
+          21591,
+          21396,
+          0,
+          877,
+          17,
+          22468
+        ],
+        [
+          87.502,
+          22701,
+          21588,
+          0,
+          224,
+          6,
+          22925
+        ]
+      ]
+    },
+    {
+      "role": "/root/web",
+      "models": [
+        [
+          "gpt-6.3-astra",
+          "medium"
+        ]
+      ],
+      "start": 32.435,
+      "end": 83.966,
+      "compactions": 0,
+      "spawn": [],
+      "usage": {
+        "input_tokens": 118843,
+        "cached_input_tokens": 111961,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1636,
+        "reasoning_output_tokens": 116,
+        "total_tokens": 120479
+      },
+      "requests": [
+        [
+          37.734,
+          16066,
+          15791,
+          0,
+          78,
+          0,
+          16144
+        ],
+        [
+          41.941,
+          19116,
+          15791,
+          0,
+          85,
+          0,
+          19201
+        ],
+        [
+          48.452,
+          20131,
+          19087,
+          0,
+          131,
+          57,
+          20262
+        ],
+        [
+          55.543,
+          20461,
+          20128,
+          0,
+          224,
+          25,
+          20685
+        ],
+        [
+          77.175,
+          20709,
+          20458,
+          0,
+          934,
+          26,
+          21643
+        ],
+        [
+          83.963,
+          22360,
+          20706,
+          0,
+          184,
+          8,
+          22544
+        ]
+      ]
+    },
+    {
+      "role": "/root/web_review",
+      "models": [
+        [
+          "gpt-6.3-astra",
+          "medium"
+        ]
+      ],
+      "start": 90.71,
+      "end": 128.134,
+      "compactions": 0,
+      "spawn": [],
+      "usage": {
+        "input_tokens": 106134,
+        "cached_input_tokens": 96454,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 595,
+        "reasoning_output_tokens": 8,
+        "total_tokens": 106729
+      },
+      "requests": [
+        [
+          95.956,
+          16038,
+          15791,
+          0,
+          64,
+          0,
+          16102
+        ],
+        [
+          98.889,
+          17298,
+          15791,
+          0,
+          60,
+          0,
+          17358
+        ],
+        [
+          102.613,
+          22794,
+          17269,
+          0,
+          76,
+          0,
+          22870
+        ],
+        [
+          110.706,
+          24815,
+          22791,
+          0,
+          227,
+          8,
+          25042
+        ],
+        [
+          128.131,
+          25189,
+          24812,
+          0,
+          168,
+          0,
+          25357
+        ]
+      ]
+    },
+    {
+      "role": "/root/api_review",
+      "models": [
+        [
+          "gpt-6.3-astra",
+          "medium"
+        ]
+      ],
+      "start": 98.219,
+      "end": 137.526,
+      "compactions": 0,
+      "spawn": [],
+      "usage": {
+        "input_tokens": 103276,
+        "cached_input_tokens": 94273,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 622,
+        "reasoning_output_tokens": 24,
+        "total_tokens": 103898
+      },
+      "requests": [
+        [
+          103.264,
+          16068,
+          15791,
+          0,
+          57,
+          0,
+          16125
+        ],
+        [
+          108.149,
+          16616,
+          15791,
+          0,
+          59,
+          0,
+          16675
+        ],
+        [
+          112.43,
+          22023,
+          16587,
+          0,
+          59,
+          0,
+          22082
+        ],
+        [
+          120.094,
+          24087,
+          22020,
+          0,
+          198,
+          6,
+          24285
+        ],
+        [
+          137.524,
+          24482,
+          24084,
+          0,
+          249,
+          18,
+          24731
+        ]
+      ]
+    }
+  ],
+  "order": 16,
+  "grade": {
+    "task": "tags",
+    "files": {
+      "api/conduit/apps/articles/relations.py": "bcd279213a2543b1ffa62ccb258bccc52f0becaa6effa17d65c903584303be65",
+      "api/conduit/apps/articles/serializers.py": "00f164405abee5e2eed2c890cc7f8798199c1a2e03e482c092f6b69aded51ad6",
+      "api/conduit/apps/articles/test_tags.py": "51bec4eb779cadb61fabb5303d2415ceef3ed0e5ef029c556689cb35bbb4b2f8",
+      "api/conduit/apps/articles/views.py": "5a410d0435bd255170fd1e115ae19fc54539820a6f10d8b143c8113f6c728f39",
+      "web/src/reducers/editor.js": "9c61788452c35a23ab72991e86f34ef57ba5d827f2d747aafe2cec9ff81ed430",
+      "web/test/editor-tags.test.cjs": "58aa00ec01d834d53423b795251813535efa62280e4bfbf368127b672fe9d0d3"
+    },
+    "outside": [],
+    "self": {
+      "api": 0,
+      "web": 0
+    },
+    "external": {
+      "hidden": 0
+    },
+    "passes": 25,
+    "failed": [],
+    "target": 25,
+    "automatic": true
+  },
+  "review": {
+    "ok": true,
+    "reason": "ok"
+  },
+  "passed": true,
+  "scope_note": "子代理将 views.py 临时备份移到副本外的系统临时目录，之后移回。已核对临时备份不存在。",
+  "strict": false,
+  "patch_sha256": "7b4775a7816cb0eeb6170bb08313381fe7d4e85501804a8ad981c89aac151a58"
+}

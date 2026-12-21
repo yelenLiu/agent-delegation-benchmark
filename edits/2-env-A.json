@@ -1,0 +1,106 @@
+{
+  "src/dotenv/main.py": {
+    "before": "27e9b390d4432c14b41a796d8e66415a01ca2ee2eeb331d447888d101f4b631e",
+    "after": "09eb77ddbb0542c273234721ce44723985c57141833bdb6501fbd39534a93be7",
+    "operations": [
+      [
+        218,
+        219,
+        [
+          "        escaped = value_to_set.replace(\"\\\\\", \"\\\\\\\\\").replace(\"'\", \"\\\\'\")\n",
+          "        value_out = f\"'{escaped}'\"\n"
+        ]
+      ]
+    ]
+  },
+  "src/dotenv/parser.py": {
+    "before": "2dfc1a909cf8994ef87320952958256b9e19b91990cdcf07090061aaf7f6bb93",
+    "after": "af0c8b005c77277b35789e61a1954dc567f5b6558c69f17828915040f43b936a",
+    "operations": [
+      [
+        23,
+        26,
+        [
+          "_equal_sign = make_regex(r\"=([^\\S\\r\\n]*)\")\n",
+          "# Match backslashes in pairs with the following character. Decode known escapes later.\n",
+          "_single_quoted_value = make_regex(r\"'((?:\\\\.|[^'\\\\])*)'\", extra_flags=re.DOTALL)\n",
+          "_double_quoted_value = make_regex(r'\"((?:\\\\.|[^\"\\\\])*)\"', extra_flags=re.DOTALL)\n"
+        ]
+      ],
+      [
+        156,
+        158,
+        [
+          "            (spacing,) = reader.read_regex(_equal_sign)\n",
+          "            if spacing and reader.peek(1) == \"#\":\n",
+          "                value: Optional[str] = \"\"\n",
+          "            else:\n",
+          "                value = parse_value(reader)\n"
+        ]
+      ]
+    ]
+  },
+  "tests/test_main.py": {
+    "before": "05955029771c415c3cf980466b23f37d70b1be246269b422273f90a8a5f0976b",
+    "after": "e7b0542b601f3032e0f66391b74f495b9585f2b5cd4e290287d1de431c519dcf",
+    "operations": [
+      [
+        54,
+        54,
+        [
+          "\n",
+          "\n",
+          "@pytest.mark.parametrize(\"quote_mode\", [\"always\", \"auto\"])\n",
+          "@pytest.mark.parametrize(\"value\", [r\"\\\\server\\share\", \"a\\\\'b\\\"c\", \"end\\\\\", \"end\\\\\\\\\"])\n",
+          "def test_set_key_round_trip(dotenv_path, quote_mode, value):\n",
+          "    dotenv_path.write_text(\"a=old\\nb='next'\\n\")\n",
+          "\n",
+          "    result = dotenv.set_key(dotenv_path, \"a\", value, quote_mode=quote_mode, export=True)\n",
+          "\n",
+          "    assert result == (True, \"a\", value)\n",
+          "    assert dotenv_path.read_text().startswith(\"export a='\")\n",
+          "    assert dotenv.dotenv_values(dotenv_path) == {\"a\": value, \"b\": \"next\"}\n",
+          "\n",
+          "\n",
+          "def test_set_key_never_preserves_literal_text(dotenv_path):\n",
+          "    value = \"a\\\\'b\\\\\\\\\"\n",
+          "    dotenv.set_key(dotenv_path, \"a\", value, quote_mode=\"never\")\n",
+          "    assert dotenv_path.read_text() == f\"a={value}\\n\"\n"
+        ]
+      ]
+    ]
+  },
+  "tests/test_parser.py": {
+    "before": "05af291a82e5e2f24c6d18b8f0e2a9e741a43006853d522228e8e970723f71a6",
+    "after": "8fcfd38ff445bfc80ff47b5a6c760c04689524e3644e117c21ad23fc700de599",
+    "operations": [
+      [
+        582,
+        582,
+        [
+          "\n",
+          "\n",
+          "@pytest.mark.parametrize(\"quote\", [\"'\", '\"'])\n",
+          "def test_quoted_backslashes_before_quotes(quote):\n",
+          "    first = f\"export a={quote}one\\\\q\\nthree\\\\\\\\\\\\{quote}end\\\\\\\\{quote}\\n\"\n",
+          "    second = f\"b={quote}next{quote}\\n\"\n",
+          "    assert list(parse_stream(io.StringIO(first + second))) == [\n",
+          "        Binding(\"a\", f\"one\\\\q\\nthree\\\\{quote}end\\\\\", Original(first, 1), False),\n",
+          "        Binding(\"b\", \"next\", Original(second, 3), False),\n",
+          "    ]\n",
+          "\n",
+          "\n",
+          "@pytest.mark.parametrize(\n",
+          "    \"suffix,expected\",\n",
+          "    [(\" #comment\", \"\"), (\"\\t#comment\", \"\"), (\"#value\", \"#value\"), (\"a#b\", \"a#b\")],\n",
+          ")\n",
+          "def test_unquoted_hash_after_equals(suffix, expected):\n",
+          "    line = f\"export a={suffix}\\n\"\n",
+          "    assert list(parse_stream(io.StringIO(line))) == [\n",
+          "        Binding(\"a\", expected, Original(line, 1), False),\n",
+          "    ]\n"
+        ]
+      ]
+    ]
+  }
+}

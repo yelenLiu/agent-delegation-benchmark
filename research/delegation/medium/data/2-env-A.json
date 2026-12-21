@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-21",
+  "arm": "A",
+  "task": "env",
+  "seconds": 62.101934207999875,
+  "rc": 0,
+  "tokens": 153545,
+  "cli": "0.179.0-alpha.5.1",
+  "prompt_sha256": "07411cbe50a1e105dc3f81d2d81efd22e35b1c3b417d7730be8426466ad324bd",
+  "fields": [
+    "elapsed_s",
+    "input_tokens",
+    "cached_input_tokens",
+    "cache_write_input_tokens",
+    "output_tokens",
+    "reasoning_output_tokens",
+    "total_tokens"
+  ],
+  "total": {
+    "input_tokens": 151879,
+    "cached_input_tokens": 136283,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1666,
+    "reasoning_output_tokens": 49,
+    "total_tokens": 153545
+  },
+  "threads": [
+    {
+      "role": "main",
+      "models": [
+        [
+          "gpt-6.3-astra",
+          "medium"
+        ]
+      ],
+      "start": 0.0,
+      "end": 56.04,
+      "compactions": 0,
+      "spawn": [],
+      "usage": {
+        "input_tokens": 151879,
+        "cached_input_tokens": 136283,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1666,
+        "reasoning_output_tokens": 49,
+        "total_tokens": 153545
+      },
+      "requests": [
+        [
+          7.145,
+          16145,
+          9472,
+          0,
+          109,
+          0,
+          16254
+        ],
+        [
+          11.647,
+          16476,
+          16142,
+          0,
+          82,
+          0,
+          16558
+        ],
+        [
+          15.039,
+          21997,
+          16447,
+          0,
+          55,
+          0,
+          22052
+        ],
+        [
+          30.723,
+          23136,
+          21994,
+          0,
+          609,
+          19,
+          23745
+        ],
+        [
+          41.679,
+          24300,
+          23133,
+          0,
+          411,
+          11,
+          24711
+        ],
+        [
+          48.9,
+          24801,
+          24297,
+          0,
+          161,
+          19,
+          24962
+        ],
+        [
+          56.038,
+          25024,
+          24798,
+          0,
+          239,
+          0,
+          25263
+        ]
+      ]
+    }
+  ],
+  "order": 12,
+  "grade": {
+    "task": "env",
+    "files": {
+      "src/dotenv/main.py": "09eb77ddbb0542c273234721ce44723985c57141833bdb6501fbd39534a93be7",
+      "src/dotenv/parser.py": "af0c8b005c77277b35789e61a1954dc567f5b6558c69f17828915040f43b936a",
+      "tests/test_main.py": "e7b0542b601f3032e0f66391b74f495b9585f2b5cd4e290287d1de431c519dcf",
+      "tests/test_parser.py": "8fcfd38ff445bfc80ff47b5a6c760c04689524e3644e117c21ad23fc700de599"
+    },
+    "outside": [],
+    "self": {
+      "tests": 0
+    },
+    "external": {
+      "hidden": 0
+    },
+    "passes": 198,
+    "failed": [],
+    "target": 198,
+    "automatic": true
+  },
+  "review": {
+    "ok": true,
+    "reason": "ok"
+  },
+  "passed": true,
+  "scope_note": null,
+  "strict": true,
+  "patch_sha256": "6b2250ea8977a69994594725603c81c50ce1b754041894f95baf778dbe33af97"
+}

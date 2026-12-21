@@ -1,0 +1,704 @@
+{
+  "api/conduit/apps/articles/relations.py": {
+    "before": "b0ed9db6fd6e90cde3ccf64d9c596f23d3ceaa916c9fdda56a9eae5a88dba572",
+    "after": "9925af7bf90a73a92d78e5ccb8199feeca327122a283b8c20bf81d8f31059525",
+    "operations": [
+      [
+        2,
+        3,
+        [
+          "\n",
+          "def normalize_tag(value):\n",
+          "    return value.strip().lower()\n"
+        ]
+      ],
+      [
+        5,
+        8,
+        [
+          "def normalize_tags(values):\n",
+          "    slugs = {normalize_tag(item) for item in values}\n",
+          "    slugs.discard('')\n",
+          "    return sorted(slugs)\n"
+        ]
+      ],
+      [
+        9,
+        9,
+        [
+          "\n",
+          "class TagListField(serializers.Field):\n"
+        ]
+      ],
+      [
+        10,
+        11,
+        [
+          "        if not isinstance(data, list) or not all(\n",
+          "            isinstance(item, str) for item in data\n",
+          "        ):\n",
+          "            raise serializers.ValidationError('Expected a list of strings.')\n"
+        ]
+      ],
+      [
+        12,
+        13,
+        [
+          "        return normalize_tags(data)\n"
+        ]
+      ],
+      [
+        15,
+        16,
+        [
+          "        return normalize_tags(tag.slug for tag in value.all())\n"
+        ]
+      ]
+    ]
+  },
+  "api/conduit/apps/articles/serializers.py": {
+    "before": "94a57ef604b65f93e182297dc0ddfa86deda72057f21beb8cae1415f6bab2bc4",
+    "after": "de385ee3f1a1c5c9df28538ff9362e1a106918e8c1b1d20bc923ef0e80c60394",
+    "operations": [
+      [
+        0,
+        0,
+        [
+          "from django.db import transaction\n"
+        ]
+      ],
+      [
+        5,
+        6,
+        [
+          "from .relations import TagListField\n"
+        ]
+      ],
+      [
+        18,
+        19,
+        [
+          "    tagList = TagListField(required=False, source='tags')\n"
+        ]
+      ],
+      [
+        43,
+        43,
+        [
+          "    def _set_tags(self, article, slugs):\n",
+          "        tags = []\n",
+          "        for slug in slugs:\n",
+          "            tag, _ = Tag.objects.get_or_create(slug=slug, defaults={'tag': slug})\n",
+          "            tags.append(tag)\n",
+          "        article.tags.set(tags)\n",
+          "\n",
+          "    @transaction.atomic\n"
+        ]
+      ],
+      [
+        44,
+        45,
+        [
+          "        slugs = validated_data.pop('tags', [])\n",
+          "        article = Article.objects.create(\n",
+          "            author=self.context['author'], **validated_data\n",
+          "        )\n",
+          "        if slugs:\n",
+          "            self._set_tags(article, slugs)\n",
+          "        return article\n"
+        ]
+      ],
+      [
+        46,
+        53,
+        [
+          "    @transaction.atomic\n",
+          "    def update(self, instance, validated_data):\n",
+          "        slugs = validated_data.pop('tags', None)\n",
+          "        article = super().update(instance, validated_data)\n",
+          "        if slugs is not None:\n",
+          "            self._set_tags(article, slugs)\n"
+        ]
+      ]
+    ]
+  },
+  "api/conduit/apps/articles/tests.py": {
+    "before": null,
+    "after": "b3a49dc75b8c6ceb554ec6d333edb79e6f9bfeecbb1a67a8fade8040c2b08e40",
+    "operations": [
+      [
+        0,
+        0,
+        [
+          "from rest_framework.test import APITestCase\n",
+          "\n",
+          "from conduit.apps.authentication.models import User\n",
+          "\n",
+          "from .models import Article, Tag\n",
+          "from .serializers import ArticleSerializer\n",
+          "\n",
+          "\n",
+          "class ArticleTagTests(APITestCase):\n",
+          "    url = '/api/articles'\n",
+          "\n",
+          "    def setUp(self):\n",
+          "        user = User.objects.create_user('writer', 'writer@example.com')\n",
+          "        self.client.force_authenticate(user=user)\n",
+          "\n",
+          "    def post_article(self, **fields):\n",
+          "        article = dict({'title': 'Title', 'body': 'Body'}, **fields)\n",
+          "        return self.client.post(self.url, {'article': article}, format='json')\n",
+          "\n",
+          "    def update_article(self, slug, **fields):\n",
+          "        return self.client.put(\n",
+          "            self.url + '/' + slug, {'article': fields}, format='json'\n",
+          "        )\n",
+          "\n",
+          "    def test_normalized_creation_detail_and_filter(self):\n",
+          "        legacy = Tag.objects.create(tag='PyThOn', slug='python')\n",
+          "        response = self.post_article(tagList=[\n",
+          "            ' Python ', 'PYTHON', '', '  ', ' Django ', 'django'\n",
+          "        ])\n",
+          "        self.assertEqual(response.status_code, 201)\n",
+          "        article = response.json()['article']\n",
+          "        expected = ['python', 'django']\n",
+          "        self.assertCountEqual(article['tagList'], expected)\n",
+          "        self.assertEqual(Tag.objects.count(), 2)\n",
+          "        self.assertEqual(Tag.objects.get(slug='django').tag, 'django')\n",
+          "        self.assertEqual(legacy.articles.get().slug, article['slug'])\n",
+          "        detail = self.client.get(self.url + '/' + article['slug'])\n",
+          "        self.assertCountEqual(detail.json()['article']['tagList'], expected)\n",
+          "\n",
+          "        other = self.post_article().json()['article']\n",
+          "        self.assertEqual(other['tagList'], [])\n",
+          "        results = self.client.get(self.url, {'tag': ' PYthon '}).json()\n",
+          "        self.assertEqual(results['articlesCount'], 1)\n",
+          "        self.assertEqual(results['articles'][0]['slug'], article['slug'])\n",
+          "        self.assertCountEqual(results['articles'][0]['tagList'], expected)\n",
+          "\n",
+          "    def test_detail_normalizes_legacy_slugs(self):\n",
+          "        self.post_article(tagList=['python'])\n",
+          "        article = Article.objects.get()\n",
+          "        for slug in [' Python ', ' Django ', '  ']:\n",
+          "            article.tags.add(Tag.objects.create(tag=slug, slug=slug))\n",
+          "        response = self.client.get(self.url + '/' + article.slug)\n",
+          "        self.assertEqual(response.status_code, 200)\n",
+          "        self.assertCountEqual(response.json()['article']['tagList'], ['python', 'django'])\n",
+          "        self.assertEqual(article.tags.count(), 4)\n",
+          "\n",
+          "    def test_non_author_cannot_update_article_or_tags(self):\n",
+          "        self.post_article(tagList=['original'])\n",
+          "        article = Article.objects.get()\n",
+          "        other = User.objects.create_user('reader', 'reader@example.com')\n",
+          "        self.client.force_authenticate(user=other)\n",
+          "        response = self.update_article(\n",
+          "            article.slug, title='Changed', tagList=['new']\n",
+          "        )\n",
+          "        self.assertEqual(response.status_code, 403)\n",
+          "        self.assertEqual(response.json(), {\n",
+          "            'errors': {'article': ['Only the author can update this article.']}\n",
+          "        })\n",
+          "        article.refresh_from_db()\n",
+          "        self.assertEqual(article.title, 'Title')\n",
+          "        self.assertEqual(article.tags.get().slug, 'original')\n",
+          "        self.assertEqual(Tag.objects.count(), 1)\n",
+          "\n",
+          "    def test_replace_omit_and_clear_shared_tags(self):\n",
+          "        first = self.post_article(tagList=['shared']).json()['article']['slug']\n",
+          "        other = self.post_article(tagList=['Shared', 'new']).json()['article']['slug']\n",
+          "        response = self.update_article(first, tagList=[' New ', 'NEW', ' '])\n",
+          "        self.assertEqual(response.status_code, 200)\n",
+          "        self.assertEqual(response.json()['article']['tagList'], ['new'])\n",
+          "        response = self.update_article(first, title='Edited')\n",
+          "        self.assertEqual(response.json()['article']['tagList'], ['new'])\n",
+          "        response = self.update_article(first, tagList=[])\n",
+          "        self.assertEqual(response.json()['article']['tagList'], [])\n",
+          "        self.assertFalse(Article.objects.get(slug=first).tags.exists())\n",
+          "        other_tags = Article.objects.get(slug=other).tags\n",
+          "        self.assertCountEqual(other_tags.values_list('slug', flat=True), ['shared', 'new'])\n",
+          "\n",
+          "    def test_invalid_input_leaves_articles_and_tags_unchanged(self):\n",
+          "        self.post_article(tagList=['original'])\n",
+          "        article = Article.objects.get()\n",
+          "        for value in [None, 'text', {}, 1, False, ['new', None], ['new', 1],\n",
+          "                      ['new', True], ['new', {}], ['new', []]]:\n",
+          "            with self.subTest(value=value):\n",
+          "                response = self.post_article(tagList=value)\n",
+          "                self.assertEqual(response.status_code, 400)\n",
+          "                self.assertIn('tagList', response.json()['errors'])\n",
+          "                response = self.update_article(\n",
+          "                    article.slug, title='Changed', tagList=value\n",
+          "                )\n",
+          "                self.assertEqual(response.status_code, 400)\n",
+          "                self.assertIn('tagList', response.json()['errors'])\n",
+          "                article.refresh_from_db()\n",
+          "                self.assertEqual(article.title, 'Title')\n",
+          "                self.assertEqual(article.tags.get().slug, 'original')\n",
+          "                self.assertEqual(Article.objects.count(), 1)\n",
+          "                self.assertEqual(Tag.objects.count(), 1)\n",
+          "\n",
+          "    def test_validation_does_not_create_tags(self):\n",
+          "        serializer = ArticleSerializer(data={\n",
+          "            'title': 'Title', 'body': 'Body', 'tagList': ['new']\n",
+          "        })\n",
+          "        with self.assertNumQueries(0):\n",
+          "            self.assertTrue(serializer.is_valid())\n",
+          "        self.assertEqual(self.post_article(title='', tagList=['new']).status_code, 400)\n",
+          "        self.assertFalse(Tag.objects.exists())\n",
+          "        self.assertFalse(Article.objects.exists())\n"
+        ]
+      ]
+    ]
+  },
+  "api/conduit/apps/articles/views.py": {
+    "before": "925b4352745073771fa14c14ec5617004200fcef2003f7e7e8df5a04e9f083ff",
+    "after": "8f818c1beb06ec233a01bdb325ea55ac9d079b824271fc1cd0d62d9fb92e9227",
+    "operations": [
+      [
+        9,
+        9,
+        [
+          "from .relations import normalize_tag\n"
+        ]
+      ],
+      [
+        33,
+        34,
+        [
+          "            queryset = queryset.filter(tags__slug=normalize_tag(tag))\n"
+        ]
+      ],
+      [
+        93,
+        94,
+        [
+          "\n",
+          "        if serializer_instance.author.user_id != request.user.pk:\n",
+          "            return Response(\n",
+          "                {'errors': {'article': ['Only the author can update this article.']}},\n",
+          "                status=status.HTTP_403_FORBIDDEN\n",
+          "            )\n",
+          "\n"
+        ]
+      ]
+    ]
+  },
+  "web/src/components/Editor.js": {
+    "before": "ac84b6b8f2856f464a19a341fd8e0934148968392a89185574d7f85b838c14eb",
+    "after": "31cae1dd1e883eda9e35c1cebdf2c7c0da9333b1cd428db7519d9f396f3112a7",
+    "operations": [
+      [
+        44,
+        45,
+        [
+          "      if (ev.key === 'Enter' || ev.keyCode === 13) {\n"
+        ]
+      ],
+      [
+        56,
+        56,
+        [
+          "      if (!this.canSubmit()) return;\n",
+          "\n"
+        ]
+      ],
+      [
+        72,
+        72,
+        [
+          "  canSubmit() {\n",
+          "    const { articleSlug, match, inProgress } = this.props;\n",
+          "    return !inProgress && articleSlug === (match.params.slug || '');\n",
+          "  }\n",
+          "\n"
+        ]
+      ],
+      [
+        74,
+        74,
+        [
+          "      this.props.onUnload();\n"
+        ]
+      ],
+      [
+        75,
+        77,
+        [
+          "        return this.props.onLoad(agent.Articles.get(nextProps.match.params.slug));\n"
+        ]
+      ],
+      [
+        82,
+        83,
+        [
+          "  componentDidMount() {\n"
+        ]
+      ],
+      [
+        161,
+        162,
+        [
+          "                    disabled={!this.canSubmit()}\n"
+        ]
+      ]
+    ]
+  },
+  "web/src/middleware.js": {
+    "before": "04b218d082915add1b1832e8d9019620bc6e5d1641b4f49b171a0d4cfec1eec5",
+    "after": "5351acdbd2c3a2457254cf7d4e5c63a7ff025ef178ab7996e98ec90d6020f647",
+    "operations": [
+      [
+        2,
+        2,
+        [
+          "  ARTICLE_SUBMITTED,\n",
+          "  EDITOR_PAGE_LOADED,\n"
+        ]
+      ],
+      [
+        13,
+        15,
+        [
+          "    const isEditorAction = action.type === EDITOR_PAGE_LOADED ||\n",
+          "      action.type === ARTICLE_SUBMITTED;\n",
+          "    const getView = () => {\n",
+          "      const state = store.getState();\n",
+          "      return isEditorAction ? state.common.viewChangeCounter : state.viewChangeCounter;\n",
+          "    };\n",
+          "    const currentView = getView();\n",
+          "    const isStale = () => !action.skipTracking && getView() !== currentView;\n"
+        ]
+      ],
+      [
+        18,
+        22,
+        [
+          "        if (isStale()) return;\n"
+        ]
+      ],
+      [
+        28,
+        32,
+        [
+          "        if (isStale()) return;\n"
+        ]
+      ],
+      [
+        34,
+        35,
+        [
+          "        action.payload = (error.response && error.response.body) ||\n",
+          "          { errors: { request: ['failed. Please try again.'] } };\n"
+        ]
+      ]
+    ]
+  },
+  "web/src/reducers/common.js": {
+    "before": "de204fffbc3360a73a13777393ab7402fecbfe9573638a6f6d0b018bd4b54a33",
+    "after": "d4fda349e9e2f2d95a5c6010108889610c2fe00d58441b0b639b84cd7536eca6",
+    "operations": [
+      [
+        39,
+        39,
+        [
+          "      if (action.error) return { ...state, redirectTo: null };\n"
+        ]
+      ]
+    ]
+  },
+  "web/src/reducers/editor.js": {
+    "before": "90e9964e0ea35c0fc415097cd172fd05de13922a82ea277df388fcadf8d70638",
+    "after": "4f8cf20834174c45f7eaced288dd84d008f36258e52db19ecb7e6abe44b4072d",
+    "operations": [
+      [
+        10,
+        10,
+        [
+          "const normalizeTags = tags => Array.from(new Set(\n",
+          "  tags.map(tag => (tag || '').trim().toLowerCase()).filter(Boolean)\n",
+          "));\n",
+          "\n"
+        ]
+      ],
+      [
+        13,
+        13,
+        [
+          "      if (action.error) return { ...state, errors: action.payload.errors };\n"
+        ]
+      ],
+      [
+        20,
+        21,
+        [
+          "        tagList: action.payload ? normalizeTags(action.payload.article.tagList || []) : []\n"
+        ]
+      ],
+      [
+        38,
+        39,
+        [
+          "        tagList: normalizeTags([...(state.tagList || []), state.tagInput]),\n"
+        ]
+      ]
+    ]
+  },
+  "web/test/editor.test.cjs": {
+    "before": null,
+    "after": "e7a309f0c3e91dee058dcc6cab46b6f1db096cb8063f1da0b9011f25e9bc9ccb",
+    "operations": [
+      [
+        0,
+        0,
+        [
+          "const { test, after } = require('node:test');\n",
+          "const assert = require('node:assert/strict');\n",
+          "const { buildSync } = require('esbuild');\n",
+          "const { JSDOM } = require('jsdom');\n",
+          "const React = require('react');\n",
+          "const { applyMiddleware, combineReducers, createStore } = require('redux');\n",
+          "\n",
+          "// Initialize the React 16 scheduler in Node before installing the DOM.\n",
+          "require('scheduler');\n",
+          "const dom = new JSDOM('<div id=\"root\"></div>');\n",
+          "global.window = dom.window;\n",
+          "global.document = window.document;\n",
+          "after(() => dom.window.close());\n",
+          "\n",
+          "const ReactDOM = require('react-dom');\n",
+          "const { Provider } = require('react-redux');\n",
+          "const { Simulate } = require('react-dom/test-utils');\n",
+          "\n",
+          "const bundle = buildSync({\n",
+          "  stdin: {\n",
+          "    resolveDir: __dirname,\n",
+          "    contents: `\n",
+          "      export { default as common } from '../src/reducers/common';\n",
+          "      export { promiseMiddleware } from '../src/middleware';\n",
+          "      export { default as editor } from '../src/reducers/editor';\n",
+          "      export { default as Editor } from '../src/components/Editor';\n",
+          "      export { default as agent } from '../src/agent';\n",
+          "      export * from '../src/constants/actionTypes';\n",
+          "    `\n",
+          "  },\n",
+          "  bundle: true, platform: 'node', packages: 'external',\n",
+          "  loader: { '.js': 'jsx' }, write: false\n",
+          "});\n",
+          "const app = { exports: {} };\n",
+          "new Function('require', 'module', bundle.outputFiles[0].text)(require, app);\n",
+          "const { editor, Editor, agent, EDITOR_PAGE_LOADED, UPDATE_FIELD_EDITOR,\n",
+          "  ADD_TAG, REMOVE_TAG } = app.exports;\n",
+          "\n",
+          "test('load and add preserve first occurrence and clear even rejected input', () => {\n",
+          "  const tagList = Object.freeze(['  JS', ' ', 'Go', 'js ', 'GO']);\n",
+          "  let state = editor(undefined, {\n",
+          "    type: EDITOR_PAGE_LOADED, payload: { article: { tagList } }\n",
+          "  });\n",
+          "  assert.deepEqual(state.tagList, ['js', 'go']);\n",
+          "  function add(value, expected) {\n",
+          "    state = editor(state, { type: UPDATE_FIELD_EDITOR, key: 'tagInput', value });\n",
+          "    state = editor(state, { type: ADD_TAG });\n",
+          "    assert.equal(state.tagInput, '');\n",
+          "    assert.deepEqual(state.tagList, expected);\n",
+          "  }\n",
+          "  add('  \\t ', ['js', 'go']);\n",
+          "  add(' Js ', ['js', 'go']);\n",
+          "  state = editor(state, { type: REMOVE_TAG, tag: 'js' });\n",
+          "  assert.deepEqual(state.tagList, ['go']);\n",
+          "  add(' JS ', ['go', 'js']);\n",
+          "});\n",
+          "\n",
+          "for (const slug of ['', 'old']) {\n",
+          "  test('editor Enter and ' + (slug ? 'update' : 'create'), t => {\n",
+          "    const article = { slug, title: 'Title', description: 'Intro', body: 'Body',\n",
+          "      tagList: [' Go ', 'go', ' '] };\n",
+          "    const api = agent.Articles;\n",
+          "    t.mock.method(api, 'get', () => ({ article }));\n",
+          "    t.mock.method(api, 'create', () => ({}));\n",
+          "    t.mock.method(api, 'update', () => ({}));\n",
+          "\n",
+          "    const store = createStore(combineReducers({ editor }));\n",
+          "    const root = document.getElementById('root');\n",
+          "    const element = React.createElement(Editor, { match: { params: { slug } } });\n",
+          "    ReactDOM.render(React.createElement(Provider, { store }, element), root);\n",
+          "    t.after(() => ReactDOM.unmountComponentAtNode(root));\n",
+          "\n",
+          "    const input = root.querySelector('input[placeholder=\"Enter tags\"]');\n",
+          "    const tags = () => Array.from(root.querySelectorAll('.tag-pill'), el => el.textContent);\n",
+          "    assert.deepEqual(tags(), slug ? ['go'] : []);\n",
+          "    function enter(value, key = { key: 'Enter' }) {\n",
+          "      input.value = value;\n",
+          "      Simulate.change(input);\n",
+          "      input.dispatchEvent(new window.KeyboardEvent('keyup', { ...key, bubbles: true }));\n",
+          "      assert.equal(input.value, '');\n",
+          "    }\n",
+          "    enter('  JS ');\n",
+          "    enter('js');\n",
+          "    enter('  ');\n",
+          "    enter(' Go ');\n",
+          "    assert.deepEqual(tags(), slug ? ['go', 'js'] : ['js', 'go']);\n",
+          "    root.querySelector('.tag-pill .ion-close-round').click();\n",
+          "    assert.deepEqual(tags(), slug ? ['js'] : ['go']);\n",
+          "    enter(slug ? ' GO ' : ' JS ', { keyCode: 13 });\n",
+          "    assert.deepEqual(tags(), slug ? ['js', 'go'] : ['go', 'js']);\n",
+          "    root.querySelector('button').click();\n",
+          "    const [submit, unused] = slug ? [api.update, api.create] : [api.create, api.update];\n",
+          "    assert.equal(unused.mock.callCount(), 0);\n",
+          "    assert.equal(submit.mock.callCount(), 1);\n",
+          "    const [sent] = submit.mock.calls[0].arguments;\n",
+          "    assert.deepEqual(sent.tagList, tags());\n",
+          "    assert.equal(sent.slug, slug || undefined);\n",
+          "  });\n",
+          "}\n",
+          "\n",
+          "test('switching articles loads and updates the new slug with normalized tags', t => {\n",
+          "  const api = agent.Articles;\n",
+          "  t.mock.method(api, 'get', slug => ({ article: {\n",
+          "    slug, title: slug, description: 'Intro', body: 'Body',\n",
+          "    tagList: slug === 'a' ? ['old'] : [' JS ', 'js', ' ', ' Go']\n",
+          "  } }));\n",
+          "  t.mock.method(api, 'create', () => ({}));\n",
+          "  t.mock.method(api, 'update', () => ({}));\n",
+          "\n",
+          "  const store = createStore(combineReducers({ editor }));\n",
+          "  const root = document.getElementById('root');\n",
+          "  t.after(() => ReactDOM.unmountComponentAtNode(root));\n",
+          "  function render(slug) {\n",
+          "    const element = React.createElement(Editor, { match: { params: { slug } } });\n",
+          "    ReactDOM.render(React.createElement(Provider, { store }, element), root);\n",
+          "  }\n",
+          "  render('a');\n",
+          "  assert.equal(root.querySelector('.tag-pill').textContent, 'old');\n",
+          "  render('b');\n",
+          "  assert.deepEqual(api.get.mock.calls.map(call => call.arguments[0]), ['a', 'b']);\n",
+          "  assert.deepEqual(Array.from(root.querySelectorAll('.tag-pill'), el => el.textContent),\n",
+          "    ['js', 'go']);\n",
+          "  root.querySelector('button').click();\n",
+          "  assert.equal(api.create.mock.callCount(), 0);\n",
+          "  assert.equal(api.update.mock.callCount(), 1);\n",
+          "  const [sent] = api.update.mock.calls[0].arguments;\n",
+          "  assert.equal(sent.slug, 'b');\n",
+          "  assert.equal(sent.title, 'b');\n",
+          "  assert.deepEqual(sent.tagList, ['js', 'go']);\n",
+          "});\n",
+          "\n",
+          "function mountAsyncEditor(t, PreviousPage) {\n",
+          "  const { common, promiseMiddleware } = app.exports;\n",
+          "  const store = createStore(combineReducers({ common, editor }), applyMiddleware(promiseMiddleware));\n",
+          "  const api = agent.Articles;\n",
+          "  const loads = {};\n",
+          "  t.mock.method(api, 'get', slug => {\n",
+          "    loads[slug] = Promise.withResolvers();\n",
+          "    return loads[slug].promise;\n",
+          "  });\n",
+          "  const submission = Promise.withResolvers();\n",
+          "  t.mock.method(api, 'update', () => submission.promise);\n",
+          "  t.mock.method(api, 'create', () => submission.promise);\n",
+          "  const root = document.getElementById('root');\n",
+          "  t.after(() => ReactDOM.unmountComponentAtNode(root));\n",
+          "  function render(slug) {\n",
+          "    const element = React.createElement(Editor, { match: { params: { slug } } });\n",
+          "    ReactDOM.render(React.createElement(Provider, { store }, element), root);\n",
+          "  }\n",
+          "  function finish(slug) {\n",
+          "    loads[slug].resolve({ article: {\n",
+          "      slug, title: slug, body: 'Body', description: 'Intro', tagList: [slug]\n",
+          "    } });\n",
+          "    return loads[slug].promise;\n",
+          "  }\n",
+          "  if (PreviousPage) {\n",
+          "    const page = React.createElement(PreviousPage, { store });\n",
+          "    ReactDOM.render(React.createElement(Provider, { store }, page), root);\n",
+          "  }\n",
+          "  render('a');\n",
+          "  return { store, api, root, render, finish, submission, button: root.querySelector('button') };\n",
+          "}\n",
+          "\n",
+          "test('opening the editor from an article keeps the initial load active', async t => {\n",
+          "  class ArticlePage extends React.Component {\n",
+          "    componentWillUnmount() {\n",
+          "      this.props.store.dispatch({ type: app.exports.ARTICLE_PAGE_UNLOADED });\n",
+          "    }\n",
+          "    render() {\n",
+          "      return null;\n",
+          "    }\n",
+          "  }\n",
+          "  const { store, root, finish, button } = mountAsyncEditor(t, ArticlePage);\n",
+          "  assert.equal(store.getState().common.viewChangeCounter, 1);\n",
+          "  assert.equal(button.disabled, true);\n",
+          "  await finish('a');\n",
+          "  assert.deepEqual(Array.from(root.querySelectorAll('.tag-pill'), el => el.textContent), ['a']);\n",
+          "  assert.equal(button.disabled, false);\n",
+          "});\n",
+          "\n",
+          "test('only the current article can be submitted when loads resolve out of order', async t => {\n",
+          "  const { store, api, render, finish, submission, button } = mountAsyncEditor(t);\n",
+          "  render('b');\n",
+          "  assert.equal(button.disabled, true);\n",
+          "  button.click();\n",
+          "  assert.equal(api.create.mock.callCount(), 0);\n",
+          "  assert.equal(api.update.mock.callCount(), 0);\n",
+          "  await finish('b');\n",
+          "  await finish('a');\n",
+          "  assert.deepEqual(store.getState().editor.tagList, ['b']);\n",
+          "  assert.equal(button.disabled, false);\n",
+          "  button.click();\n",
+          "  assert.equal(api.update.mock.calls[0].arguments[0].slug, 'b');\n",
+          "  submission.resolve({ article: { slug: 'saved' } });\n",
+          "  await submission.promise;\n",
+          "  assert.equal(store.getState().common.redirectTo, '/article/saved');\n",
+          "});\n",
+          "\n",
+          "test('a late load cannot replace a new draft', async t => {\n",
+          "  const { store, render, finish, button } = mountAsyncEditor(t);\n",
+          "  render();\n",
+          "  store.dispatch({ type: UPDATE_FIELD_EDITOR, key: 'title', value: 'Draft' });\n",
+          "  await finish('a');\n",
+          "  assert.equal(store.getState().editor.title, 'Draft');\n",
+          "  assert.equal(store.getState().editor.articleSlug, '');\n",
+          "  assert.equal(button.disabled, false);\n",
+          "});\n",
+          "\n",
+          "test('a failed submission preserves the article and shows errors without redirecting', async t => {\n",
+          "  const { store, root, finish, submission, button } = mountAsyncEditor(t);\n",
+          "  await finish('a');\n",
+          "  button.click();\n",
+          "  assert.equal(button.disabled, true);\n",
+          "  const errors = { article: ['Only the author can update this article.'] };\n",
+          "  submission.reject({ response: { body: { errors } } });\n",
+          "  await assert.rejects(submission.promise);\n",
+          "  const { common, editor } = store.getState();\n",
+          "  assert.equal(common.redirectTo, null);\n",
+          "  assert.deepEqual(editor.errors, errors);\n",
+          "  assert.deepEqual(editor.tagList, ['a']);\n",
+          "  assert.equal(root.querySelector('.error-messages li').textContent, 'article ' + errors.article[0]);\n",
+          "  assert.equal(button.disabled, false);\n",
+          "});\n",
+          "\n",
+          "test('a submission without a response keeps tags and allows retry', async t => {\n",
+          "  const { store, finish, submission, button } = mountAsyncEditor(t);\n",
+          "  await finish('a');\n",
+          "  button.click();\n",
+          "  submission.reject(new Error('offline'));\n",
+          "  await assert.rejects(submission.promise);\n",
+          "  assert.deepEqual(store.getState().editor.tagList, ['a']);\n",
+          "  assert.ok(store.getState().editor.errors.request);\n",
+          "  assert.equal(button.disabled, false);\n",
+          "});\n",
+          "\n",
+          "test('a stale submission cannot redirect the next editor', async t => {\n",
+          "  const { store, render, finish, submission, button } = mountAsyncEditor(t);\n",
+          "  await finish('a');\n",
+          "  button.click();\n",
+          "  render('b');\n",
+          "  await finish('b');\n",
+          "  submission.resolve({ article: { slug: 'a' } });\n",
+          "  await submission.promise;\n",
+          "  assert.ok(!store.getState().common.redirectTo);\n",
+          "  assert.equal(store.getState().editor.articleSlug, 'b');\n",
+          "});\n"
+        ]
+      ]
+    ]
+  }
+}
