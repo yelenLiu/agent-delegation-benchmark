@@ -43,3 +43,4 @@ assert not any(t['compactions'] for x in a+b for t in x['threads'])
 assert [k for k,v in json.loads((h/'switch.json').read_text()).items() if v['sent'][1]=='two']==['1B']
 assert all(not {'path','weekly','thread_id','session_id'} & x.keys() for x in a+b)
 print('OK: headline comparisons, timing, thread totals and exploratory result')
+assert run('github_report.py')==(root/'REPORT.md').read_bytes()

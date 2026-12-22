@@ -1,10 +1,33 @@
-# 给 Codex 加一套子代理分工规则，交付会更好吗？
+# 该给 Codex 写一套子代理分工规则，还是让它自主规划？
 
-[离线交互报告](index.html) · [逐轮数据](research/delegation/medium/runs.csv) · [实验方法](research/delegation/medium/README.md) · [实际提示词](research/delegation/medium/leaf.txt) · [代码改动](edits/)
+**[直接阅读图文报告 →](REPORT.md)**　·　[逐轮数据](research/delegation/medium/runs.csv)　·　[实验方法](research/delegation/medium/README.md)　·　[代码改动](edits/)
 
-GPT-6.3 Astra，中等思考。两组都可以自由调用子代理。A 自主规划，B 追加按 [Leaf 原帖](https://x.com/leaf_sanren/status/2133943460256502172)整理的分工、工单和独立审查规则。每道题跑三对，第二轮交换出场顺序。共 3 道题、18 次交付，没有额外的单 Agent 组。
+## 为什么做这个实验
 
-**9 对里，B 每次消耗更多 Token、等待更久，主会话单次输入峰值也更高。两组的交付物都通过了预设验收。** 只在这三道短任务里观察到这个结果。交付质量可能有验收未覆盖的差异。
+最近我在尝试用一个主会话处理跨仓开发。有个问题一直让我好奇。一个需求要同时改前端和后端，Codex 已经有能力调用子代理，还需要我提前告诉它什么时候拆任务、派给谁、改完由谁审查吗？
+
+我在 [Leaf 的帖子](https://x.com/leaf_sanren/status/2133943460256502172)里看到了一套具体做法。主代理先做设计，把规格明确的实现交给新开的子代理，再让另一个子代理独立审查。主代理负责核实发现，必要时修复、复审。
+
+这种分工可能让前后端并行推进，也可能发现一个人容易漏掉的边界情况。可每开一个新会话，就得重新交代背景、阅读代码、核对结果。**多花在分工和审查上的时间与 Token，能换来更可靠的首次交付吗？**
+
+## 怎么比才能回答这个问题
+
+两组都明确允许调用子代理。对同一个开发需求，只改提示词中的一处。
+
+- **A 自主规划**。给出[共同约束](research/delegation/medium/common.txt)和工单，由模型决定是否委派、如何分工。
+- **B 规则引导**。在相同提示后追加[根据 Leaf 配图整理的规则](research/delegation/medium/leaf.txt)，覆盖分工、工单和独立审查。我们用内置子线程承接新工单，没有照搬作者的完整运行环境。
+
+用 GPT-6.3 Astra 中等思考，分别做[文件适配器迁移](research/delegation/medium/db.txt)、[跨仓标签编辑](research/delegation/medium/tags.txt)和[解析器修复](research/delegation/medium/env.txt)。每个任务重复 3 轮，每轮从相同代码版本开两个新副本，两组各做一次，共 9 对、18 次交付。主代理说完成后，再用同一套外部测试验收，不把测试结果发回去让它补做。
+
+**自主组 9 次都没调用子代理，规则组累计创建了 32 个。** 这是实际观察到的行为。实验没有禁止自主组派单，也没有单独测试某一条审查规则。
+
+## 得到了什么结果
+
+9 对里，自主组每次都更快、消耗更少的 Token，主会话单次输入峰值也更低。两组交付物都通过了预设验收。最费 Token 的那次却修到了一个验收外的旧问题，值得[单独看看这次交付](REPORT.md#最贵的一次多做了什么)。
+
+![自主组和规则组各通过 9 次验收。自主组使用 167.2 万 Token、耗时 12 分 12 秒，规则组使用 787.0 万 Token、耗时 25 分 23 秒。](comparison.png)
+
+> **查看交互版**　打开 [index.html 文件页](index.html)，点右上角的下载图标 **Download raw file**，再用浏览器打开下载的 HTML 文件。数据都在文件里，可离线切换指标、查看派单时间线和逐请求记录。只想看结果，可以直接打开 [GitHub 图文版](REPORT.md)。
 
 |指标|A 自主规划|B 规则引导|逐对 B/A 中位数|
 |---|---:|---:|---:|
@@ -22,6 +45,8 @@ GPT-6.3 Astra，中等思考。两组都可以自由调用子代理。A 自主�
 ### 最值得检查的一对
 
 [第一轮标签 A](research/delegation/medium/data/1-tags-A.json) 用了 296,823 Token，[同轮 B](research/delegation/medium/data/1-tags-B.json) 派出 11 个子代理，用了 2,914,426。事后复用编辑器切换文章再提交，只有这一次 B 正确切换了目标。[追测结果](research/delegation/medium/switch.json)来自阅读交付差异后的额外检查，未计入验收，无法单独归因于审查。反过来，[两次目录偏差](research/delegation/medium/scope.json)都发生在 B。
+
+## 如何复核和复现
 
 ### 1 · 只检查数字，无需联网或调用模型
 
