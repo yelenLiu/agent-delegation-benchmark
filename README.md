@@ -1,6 +1,6 @@
 # 该给 Codex 写一套子代理分工规则，还是让它自主规划？
 
-**[直接阅读图文报告 →](REPORT.md)**　·　[逐轮数据](research/delegation/medium/runs.csv)　·　[实验方法](research/delegation/medium/README.md)　·　[代码改动](edits/)
+**[打开在线交互报告 →](https://yelenliu.github.io/agent-delegation-benchmark/)**　·　[图文版](REPORT.md)　·　[逐轮数据](research/delegation/medium/runs.csv)　·　[实验方法](research/delegation/medium/README.md)　·　[代码改动](edits/)
 
 ## 为什么做这个实验
 
@@ -27,7 +27,7 @@
 
 ![自主组和规则组各通过 9 次验收。自主组使用 167.2 万 Token、耗时 12 分 12 秒，规则组使用 787.0 万 Token、耗时 25 分 23 秒。](comparison.png)
 
-> **查看交互版**　打开 [index.html 文件页](index.html)，点右上角的下载图标 **Download raw file**，再用浏览器打开下载的 HTML 文件。数据都在文件里，可离线切换指标、查看派单时间线和逐请求记录。只想看结果，可以直接打开 [GitHub 图文版](REPORT.md)。
+> 在[在线交互报告](https://yelenliu.github.io/agent-delegation-benchmark/)里切换指标，比较同一任务的三轮结果，展开派单时间线和逐请求用量。离线阅读时，可从 [index.html 文件页](index.html)下载原始文件，用浏览器打开。
 
 |指标|A 自主规划|B 规则引导|逐对 B/A 中位数|
 |---|---:|---:|---:|

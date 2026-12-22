@@ -1,6 +1,6 @@
 # 给 Codex 加分工规则，交付会更好吗？
 
-[实验缘起与复现步骤](README.md) · [完整提示与方法](research/delegation/medium/README.md) · [逐次数据](research/delegation/medium/runs.csv)
+**[在线交互报告](https://yelenliu.github.io/agent-delegation-benchmark/)** · [实验缘起与复现步骤](README.md) · [完整提示与方法](research/delegation/medium/README.md) · [逐次数据](research/delegation/medium/runs.csv)
 
 自主组和规则组都允许委派。规则组多了一套按 [Leaf 的帖子](https://x.com/leaf_sanren/status/2133943460256502172)整理的分工、派单和独立审查要求。两组都使用 GPT-6.3 Astra，中等思考。
 
@@ -67,4 +67,4 @@
 - **执行过程**。规则组两次把清单或临时备份写到指定目录之外。把[已发现的越界](research/delegation/medium/scope.json)也计入，自主组为 9/9，规则组为 7/9。没有监控全部文件系统活动。
 - **适用范围**。这里只有 3 种短任务。客户端默认行为可能影响自主组是否委派。结果反映整套规则的效果，无法分离委派和独立审查的各自贡献，也不能预测长周期开发的收益。
 
-要查看全部 50 个线程、423 次请求及派单时间线，可在 [HTML 文件页](index.html)下载原始文件，用浏览器打开。
+打开[在线交互报告](https://yelenliu.github.io/agent-delegation-benchmark/)，可查看全部 50 个线程、423 次请求及派单时间线。
